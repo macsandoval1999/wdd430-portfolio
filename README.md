@@ -21,7 +21,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Managing projects
 
-Visit `/login` to sign in as the portfolio owner. The dashboard provides create, edit, and delete controls for projects, credentials, and milestones; signed-in owners can also edit or delete from public cards and sign out from the navigation. Visitors see read-only pages. Server actions and API write endpoints independently verify the owner session.
+Visit `/login` to sign in as the portfolio owner. The dashboard provides create, edit, and delete controls for projects, credentials, and milestones; select a section heading to collapse or expand its list. Signed-in owners can also edit or delete from public cards and sign out from the navigation. Visitors see read-only pages. Server actions and API write endpoints independently verify the owner session.
 
 Configure `AUTH_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD_HASH` in `.env.local` and in Vercel's environment settings. `AUTH_SECRET` must be a long random secret; generate one with `npx auth secret` if needed. The password hash must be a bcrypt hash of a strong password (at most 72 UTF-8 bytes). Generate it locally with the following command and enter the password at the prompt, not as a command argument:
 

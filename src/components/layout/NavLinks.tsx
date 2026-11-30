@@ -23,6 +23,25 @@ const linkStyles =
 const activeLinkStyles = "border-accent bg-accent text-[#fff7f2]";
 const inactiveLinkStyles = "border-transparent text-muted hover:border-border hover:text-accent-bright";
 
+export function DashboardNavLink() {
+    const pathname = usePathname();
+    const isActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+    let ariaCurrent: "page" | undefined;
+    if (isActive) ariaCurrent = "page";
+
+    return (
+        <li>
+            <Link
+                href="/dashboard"
+                aria-current={ariaCurrent}
+                className={`${linkStyles} ${isActive ? activeLinkStyles : inactiveLinkStyles}`}
+            >
+                Dashboard
+            </Link>
+        </li>
+    );
+}
+
 export default function NavLinks({ ownerNavigation }: { ownerNavigation: ReactNode }) {
     // usePathname hook returns the current path, which helps in determining the active link for styling purposes
     const pathname = usePathname();

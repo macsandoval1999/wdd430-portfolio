@@ -88,6 +88,7 @@ test("owner navigation only renders for an owner", async () => {
     const OwnerNavigation = load("../src/components/layout/OwnerNavigation.tsx", {
         "@/lib/auth/owner": { isOwner: async () => owner },
         "@/lib/auth/auth-actions": { logout: async () => {} },
+        "./NavLinks": { DashboardNavLink: () => React.createElement("li", null, "Dashboard") },
     }).default;
     assert.equal(await OwnerNavigation(), null);
     owner = true;
@@ -96,7 +97,29 @@ test("owner navigation only renders for an owner", async () => {
     assert.match(html, /<form/);
 });
 
+test("dashboard navigation highlights only dashboard routes", () => {
+    let pathname = "/dashboard";
+    const { DashboardNavLink } = load("../src/components/layout/NavLinks.tsx", {
+        "next/link": { default: Link, __esModule: true },
+        "next/navigation": { usePathname: () => pathname },
+        "./MobileMenu": { default: ({ children }) => children, __esModule: true },
+    });
+    for (const path of ["/dashboard", "/dashboard/settings"]) {
+        pathname = path;
+        const html = renderToStaticMarkup(React.createElement(DashboardNavLink));
+        assert.match(html, /aria-current="page"/);
+        assert.match(html, /bg-accent/);
+    }
+    for (const path of ["/", "/projects", "/dashboard-other"]) {
+        pathname = path;
+        const html = renderToStaticMarkup(React.createElement(DashboardNavLink));
+        assert.doesNotMatch(html, /aria-current/);
+        assert.doesNotMatch(html, /bg-accent/);
+    }
+});
+
 test("dashboard projects use management rows rather than project cards", async () => {
+    const DashboardSection = load("../src/components/dashboard/DashboardSection.tsx").default;
     const Dashboard = load("../src/app/(account)/dashboard/page.tsx", {
         "next/link": { default: Link, __esModule: true },
         "@/lib/projects/models/projects-models": { getAllProjects: async () => [project] },
@@ -105,10 +128,51 @@ test("dashboard projects use management rows rather than project cards", async (
         "@/lib/about/models/credentials-model": { getAllCredentials: async () => [] },
         "@/lib/about/models/milestones-model": { getAllMilestones: async () => [] },
         "@/components/about/DeleteAboutButton": { default: Delete, __esModule: true },
+        "@/components/dashboard/DashboardSection": { default: DashboardSection, __esModule: true },
     }).default;
     const html = renderToStaticMarkup(await Dashboard());
-    assert.match(html, /Your projects<\/h2><ul[^>]*><li[^>]*>.*Project/);
+    assert.match(html, /id="projects-heading".*href="\/projects\/create"[^>]*>Add project<\/a>.*id="projects-content"/);
+    assert.match(html, /id="projects-content"[^>]*>.*<ul[^>]*><li[^>]*>.*Project/);
     assert.match(html, /href="\/projects\/9\/edit"/);
     assert.match(html, /Delete Project/);
     assert.doesNotMatch(html, /<article/);
+});
+
+test("dashboard section toggles the content and its accessibility state", () => {
+    let open = true;
+    const DashboardSection = load("../src/components/dashboard/DashboardSection.tsx", {
+        react: {
+            ...React,
+            useState: () => [open, (update) => { open = update(open); }],
+        },
+    }).default;
+
+    function find(element, predicate) {
+        if (!React.isValidElement(element)) return null;
+        if (predicate(element)) return element;
+        for (const child of React.Children.toArray(element.props.children)) {
+            const result = find(child, predicate);
+            if (result) return result;
+        }
+        return null;
+    }
+
+    const props = { id: "credentials", title: "Credentials", children: React.createElement("a", { href: "/edit" }, "Edit") };
+    let tree = DashboardSection(props);
+    let button = find(tree, (element) => element.type === "button");
+    let content = find(tree, (element) => element.props.id === "credentials-content");
+    assert.equal(button.props["aria-expanded"], true);
+    assert.equal(button.props["aria-controls"], "credentials-content");
+    assert.equal(content.props.inert, false);
+    button.props.onClick();
+    tree = DashboardSection(props);
+    button = find(tree, (element) => element.type === "button");
+    content = find(tree, (element) => element.props.id === "credentials-content");
+    assert.equal(button.props["aria-expanded"], false);
+    assert.equal(content.props["aria-hidden"], true);
+    assert.equal(content.props.inert, true);
+    button.props.onClick();
+    tree = DashboardSection(props);
+    content = find(tree, (element) => element.props.id === "credentials-content");
+    assert.equal(content.props.inert, false);
 });
