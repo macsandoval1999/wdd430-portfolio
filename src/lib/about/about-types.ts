@@ -28,6 +28,9 @@ export interface Milestone {
     completionDate: string;
 }
 
+export type CredentialInput = Omit<Credential, "id">;
+export type MilestoneInput = Omit<Milestone, "id">;
+
 
 /*
 Types are used to define the structure of objects. Types can specify the shape of an object, including the types of its properties and whether they are optional or required. Types are imported into data handling files to ensure that the data conforms to the expected structure. They are also imported into components to provide type safety and autocompletion when accessing object properties.

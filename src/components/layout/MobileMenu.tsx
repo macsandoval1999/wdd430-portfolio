@@ -126,6 +126,7 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
                         setIsOpen(false);
                     }
                 }}
+                onSubmit={() => setIsOpen(false)}
                 className={`${menuStyles} ${
                     isOpen ? openMenuStyles : closedMenuStyles
                 }`}

@@ -20,6 +20,7 @@ import type { Project } from "@/src/lib/projects/projects-types";
 interface ProjectListProps {
     projects: Project[];
     limit?: number;
+    manage?: boolean;
     emptyState?: {
         title: string;
         description: string;
@@ -33,6 +34,7 @@ interface ProjectListProps {
 export default function ProjectList({
     projects,
     limit,
+    manage = false,
     emptyState = {
         title: "New projects are on the way",
         description:
@@ -74,7 +76,7 @@ export default function ProjectList({
             aria-label="Projects"
         >
             {displayedProjects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
+                <ProjectCard key={project.id} {...project} manage={manage} />
             ))}
         </section>
     );

@@ -10,6 +10,7 @@ import Link from "next/link";
 // useEffect allows us to perform side effects in a functional component
 // useState allows us to add state to a functional component
 import { Suspense, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 // NavLinks which is a layout component we made for the navigation links in the header
 import NavLinks from "./NavLinks";
 
@@ -17,7 +18,7 @@ import NavLinks from "./NavLinks";
 
 /****** The Header component ******/
 // Takes in no props and renders the header component with navigation links and scroll-based visibility behavior
-export default function Header() {
+export default function Header({ ownerNavigation }: { ownerNavigation: ReactNode }) {
     // set a state called isHidden to track whether the header should be hidden or visible. setIsHidden is the function that can be used to update this state.
     const [isHidden, setIsHidden] = useState(false);
 
@@ -82,7 +83,7 @@ export default function Header() {
                     Marco Sandoval
                 </Link>
                 <Suspense fallback={<span className="font-mono text-sm text-muted">Loading navigation...</span>}>
-                    <NavLinks />
+                    <NavLinks ownerNavigation={ownerNavigation} />
                 </Suspense>
             </div>
         </header>

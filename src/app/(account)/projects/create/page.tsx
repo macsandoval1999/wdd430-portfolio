@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ProjectForm from "@/src/components/projects/ProjectForm";
-import { createProject } from "@/src/lib/projects/projects-actions";
+import ProjectForm from "@/components/projects/ProjectForm";
+import { createProject } from "@/lib/projects/projects-actions";
 
 export const metadata: Metadata = { title: "Create Project" };
 

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 // importing MobileMenu allows us to wrap the navigation links in a mobile-friendly menu component
 import MobileMenu from "./MobileMenu";
+import type { ReactNode } from "react";
 
 // The best approach for managing navigation links is to define them in a centralized array, making it easy to update and maintain the links throughout the application.
 const links = [
@@ -22,7 +23,7 @@ const linkStyles =
 const activeLinkStyles = "border-accent bg-accent text-[#fff7f2]";
 const inactiveLinkStyles = "border-transparent text-muted hover:border-border hover:text-accent-bright";
 
-export default function NavLinks() {
+export default function NavLinks({ ownerNavigation }: { ownerNavigation: ReactNode }) {
     // usePathname hook returns the current path, which helps in determining the active link for styling purposes
     const pathname = usePathname();
 
@@ -56,6 +57,7 @@ export default function NavLinks() {
                         </li>
                     );
                 })}
+                {ownerNavigation}
             </ul>
         </MobileMenu>
     );

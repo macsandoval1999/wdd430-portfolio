@@ -1,12 +1,15 @@
 import CredentialSymbol from "./CredentialSymbol";
 import type { Milestone } from "@/src/lib/about/about-types";
+import AboutCardActions from "./AboutCardActions";
 
 interface MilestoneCardProps extends Milestone {
     milestoneNumber: number;
+    manage?: boolean;
 }
 
 // The component uses destructuring to access props directly in the function parameters.
 export default function MilestoneCard({
+    id,
     title,
     milestoneId,
     courseName,
@@ -17,6 +20,7 @@ export default function MilestoneCard({
     projectLink,
     completionDate,
     milestoneNumber,
+    manage = false,
 }: MilestoneCardProps) {
     const isCertification = milestoneType === "certification";
     let milestoneAnchor: string | undefined;
@@ -77,6 +81,7 @@ export default function MilestoneCard({
                     </a>
                 </p>
             )}
+            {manage && <AboutCardActions kind="milestone" id={id} name={title} />}
         </article>
     );
 }

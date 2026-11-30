@@ -23,7 +23,8 @@ export default function ProjectCard({
     repository,
     website,
     course,
-}: Project) {
+    manage = false,
+}: Project & { manage?: boolean }) {
     return (
         <article className="row-span-8 grid min-w-0 grid-rows-subgrid gap-y-0 break-words border-2 border-l-[5px] border-border border-l-accent bg-surface p-[1.4rem] shadow-[4px_4px_0_#090609] transition duration-200 ease-out hover:border-accent-bright hover:shadow-[6px_6px_0_#090609] motion-reduce:transition-none [&_strong]:text-foreground">
             <h3 className="row-start-1 mb-[0.65rem] mt-0 text-[1.35rem] leading-[1.3] text-foreground">
@@ -69,7 +70,7 @@ export default function ProjectCard({
             <p className="row-start-7 mb-0 mt-4 w-full text-right font-mono text-[0.8rem] text-muted">
                 <strong>Last Updated:</strong> {last_updated}
             </p>
-            <div className="row-start-8 mt-4 flex items-center gap-5 border-t border-border pt-4">
+            {manage && <div className="row-start-8 mt-4 flex items-center gap-5 border-t border-border pt-4">
                 <Link
                     href={`/projects/${id}/edit`}
                     aria-label={`Edit ${title}`}
@@ -79,7 +80,7 @@ export default function ProjectCard({
                 </Link>
                 {/* Render the delete button while passing the project id and title as props. */}
                 <DeleteProjectButton id={id} title={title} />
-            </div>
+            </div>}
         </article>
     );
 }

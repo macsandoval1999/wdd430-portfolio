@@ -4,9 +4,10 @@ import type { Milestone } from "@/src/lib/about/about-types";
 // The MilestoneListProps interface defines the expected structure of the milestones array.
 interface MilestoneListProps {
     milestones: Milestone[];
+    manage?: boolean;
 }
 
-export default function Timeline({ milestones }: MilestoneListProps) {
+export default function Timeline({ milestones, manage = false }: MilestoneListProps) {
     // Copy before sorting so the prop array isn't mutated; newest completionDate first.
     const sortedMilestones = [...milestones].sort(
         (a, b) =>
@@ -26,6 +27,7 @@ export default function Timeline({ milestones }: MilestoneListProps) {
                     key={milestone.id}
                     {...milestone}
                     milestoneNumber={sortedMilestones.length - index}
+                    manage={manage}
                 />
             ))}
         </section>

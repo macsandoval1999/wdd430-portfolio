@@ -3,6 +3,7 @@ import type { Credential } from "@/src/lib/about/about-types";
 
 interface CredentialListProps {
     credentials: Credential[];
+    manage?: boolean;
 }
 
 function getDateTimestamp(date: string | null): number | undefined {
@@ -38,7 +39,7 @@ function getDateTimestamp(date: string | null): number | undefined {
     return timestamp;
 }
 
-export default function CredentialList({ credentials }: CredentialListProps) {
+export default function CredentialList({ credentials, manage = false }: CredentialListProps) {
     const sortedCredentials = [...credentials].sort((a, b) => {
         if (a.completed !== b.completed) {
             if (a.completed) {
@@ -86,7 +87,7 @@ export default function CredentialList({ credentials }: CredentialListProps) {
         >
             {sortedCredentials.map((credential) => (
                 <li key={credential.id}>
-                    <CredentialCard credential={credential} />
+                    <CredentialCard credential={credential} manage={manage} />
                 </li>
             ))}
         </ul>

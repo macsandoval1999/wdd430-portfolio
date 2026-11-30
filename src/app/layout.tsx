@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import Header from "@/src/components/layout/Header";
+import OwnerNavigation from "@/src/components/layout/OwnerNavigation";
 import Footer from "@/src/components/layout/Footer";
 import ScrollToTop from "@/src/components/behaviors/ScrollToTop";
 
@@ -59,7 +60,7 @@ export default function RootLayout({
                 <Suspense fallback={null}>
                     <ScrollToTop />
                 </Suspense>
-                <Header />
+                <Header ownerNavigation={<Suspense fallback={null}><OwnerNavigation /></Suspense>} />
                 <main>
                     {children}
                 </main>

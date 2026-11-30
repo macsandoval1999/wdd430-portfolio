@@ -1,5 +1,5 @@
 import { sql } from "@vercel/postgres";
-import type { Milestone, MilestoneType } from "./about-types";
+import type { Milestone, MilestoneInput, MilestoneType } from "../about-types";
 
 // Columns are snake_case in the database, so they are aliased to the camelCase names used by the Milestone type.
 // completion_date is formatted in SQL as 'MM-DD-YYYY' so callers receive a plain string.
@@ -43,3 +43,27 @@ export async function getMilestoneById(id: number): Promise<Milestone | null> {
 
     return milestone;
 }
+
+export async function insertMilestone(value: MilestoneInput): Promise<void> {
+    const words = JSON.stringify(value.keyWords);
+    await sql`INSERT INTO milestones (title, milestone_id, course_name, certification_name, description, key_words, project_link, milestone_type, completion_date)
+        VALUES (${value.title}, ${value.milestoneId}, ${value.courseName}, ${value.certificationName},
+            ${value.description}, ARRAY(SELECT jsonb_array_elements_text(${words}::jsonb)),
+            ${value.projectLink}, ${value.milestoneType}, to_date(${value.completionDate}, 'MM-DD-YYYY'))`;
+}
+
+export async function updateMilestoneById(id: number, value: MilestoneInput): Promise<boolean> {
+    const words = JSON.stringify(value.keyWords);
+    const result = await sql`UPDATE milestones SET title = ${value.title}, milestone_id = ${value.milestoneId},
+        course_name = ${value.courseName}, certification_name = ${value.certificationName},
+        description = ${value.description}, key_words = ARRAY(SELECT jsonb_array_elements_text(${words}::jsonb)),
+        project_link = ${value.projectLink}, milestone_type = ${value.milestoneType},
+        completion_date = to_date(${value.completionDate}, 'MM-DD-YYYY') WHERE id = ${id}`;
+    return result.rowCount === 1;
+}
+
+export async function deleteMilestoneById(id: number): Promise<boolean> {
+    const result = await sql`DELETE FROM milestones WHERE id = ${id}`;
+    return result.rowCount === 1;
+}
+

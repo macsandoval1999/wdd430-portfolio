@@ -1,5 +1,5 @@
 import { sql } from "@vercel/postgres";
-import type { Credential } from "./about-types";
+import type { Credential, CredentialInput } from "../about-types";
 
 // Columns are snake_case in the database, so they are aliased to the camelCase names used by the Credential type.
 // Dates are formatted in SQL so callers receive plain strings: completed 'MM/DD/YYYY', expected 'MM/YYYY'.
@@ -32,3 +32,24 @@ export async function getCredentialById(
 
     return credential;
 }
+
+export async function insertCredential(value: CredentialInput): Promise<void> {
+    await sql`INSERT INTO credentials (name, type, completed, completed_date, expected_date, milestone_id)
+        VALUES (${value.name}, ${value.type}, ${value.completed},
+            to_date(${value.completedDate}, 'MM/DD/YYYY'),
+            to_date(${value.expectedDate}, 'MM/YYYY'), ${value.milestoneId})`;
+}
+
+export async function updateCredentialById(id: number, value: CredentialInput): Promise<boolean> {
+    const result = await sql`UPDATE credentials SET name = ${value.name}, type = ${value.type},
+        completed = ${value.completed}, completed_date = to_date(${value.completedDate}, 'MM/DD/YYYY'),
+        expected_date = to_date(${value.expectedDate}, 'MM/YYYY'), milestone_id = ${value.milestoneId}
+        WHERE id = ${id}`;
+    return result.rowCount === 1;
+}
+
+export async function deleteCredentialById(id: number): Promise<boolean> {
+    const result = await sql`DELETE FROM credentials WHERE id = ${id}`;
+    return result.rowCount === 1;
+}
+

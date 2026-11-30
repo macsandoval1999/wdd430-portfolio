@@ -10,7 +10,8 @@
 // ProjectList is a component we made that displays a list of projects.
 import ProjectList from "./ProjectList";
 // fetchProjectsApi sends a request to the project's API routes.
-import { fetchProjectsApi } from "@/src/lib/projects/projects-api";
+import { getDb } from "@/lib/getDb";
+import { isOwner } from "@/lib/auth/owner";
 import type { Project, ProjectType } from "@/src/lib/projects/projects-types";
 
 interface ProjectListLoaderProps {
@@ -30,7 +31,10 @@ export default async function ProjectListLoader({
 }: ProjectListLoaderProps) {
     const params = new URLSearchParams();
     if (type) params.set("type", type);
-    const response = await fetchProjectsApi(`/api/projects?${params}`);
+    const [response, manage] = await Promise.all([
+        getDb(`/api/projects?${params}`),
+        isOwner(),
+    ]);
     if (!response.ok) {
         throw new Error(`Failed to load projects (${response.status}).`);
     }
@@ -40,6 +44,7 @@ export default async function ProjectListLoader({
             projects={projects}
             limit={limit}
             emptyState={emptyState}
+            manage={manage}
         />
     );
 }

@@ -16,7 +16,7 @@ import { io } from "next/cache";
 /****** FETCH PROJECTS API *****/
 // This helper fetches project data from the API without caching the response. This ensures the API returns fresh data rather than a stale cached response. We use io() to mark the fetch as I/O-bound so it runs on every call.
 // It takes a path and optional RequestInit options, then returns the API response.
-export async function fetchProjectsApi(path: string, init?: RequestInit): Promise<Response> {
+export async function getDb(path: string, init?: RequestInit): Promise<Response> {
     // Mark this function as I/O-bound so the fetch runs on every call.
     await io();
     // Resolve the API origin from the environment, falling back to localhost in development. This is used as the base URL for the fetch request.

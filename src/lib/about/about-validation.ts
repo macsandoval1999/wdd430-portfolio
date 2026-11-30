@@ -1,17 +1,8 @@
 import type { MilestoneType } from "./about-types";
-
-const MILESTONE_TYPES: readonly MilestoneType[] = [
-    "course",
-    "certification",
-    "degree",
-];
+import { MilestoneTypeSchema } from "./about-schemas";
 
 export function isMilestoneType(value: unknown): value is MilestoneType {
-    if (!MILESTONE_TYPES.includes(value as MilestoneType)) {
-        return false;
-    }
-
-    return true;
+    return MilestoneTypeSchema.safeParse(value).success;
 }
 
 // Returns the id as a number only if it is a positive integer (e.g. "12"), otherwise null.
@@ -20,7 +11,7 @@ export function parseId(value: string): number | null {
         return null;
     }
     const id = Number(value);
-    if (!Number.isSafeInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) {
         return null;
     }
 

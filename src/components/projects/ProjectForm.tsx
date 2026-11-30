@@ -261,7 +261,7 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     {submitLabel}
                 </button>
                 <Link
-                    href="/projects/all"
+                    href="/dashboard"
                     className="font-mono text-sm text-accent-bright underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
                 >
                     Cancel

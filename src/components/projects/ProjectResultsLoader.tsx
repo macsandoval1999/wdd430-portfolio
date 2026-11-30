@@ -13,7 +13,8 @@ import { redirect } from "next/navigation";
 import ProjectList from "./ProjectList";
 import ProjectPagination from "./ProjectPagination";
 // fetchProjectsApi requests the filtered projects and page count from the API.
-import { fetchProjectsApi } from "@/src/lib/projects/projects-api";
+import { getDb } from "@/lib/getDb";
+import { isOwner } from "@/lib/auth/owner";
 // These helpers validate the URL parameters and provide defaults when needed.
 import {
     parseProjectFilter,
@@ -64,7 +65,10 @@ export default async function ProjectResultsLoader({
         sort,
         order,
     });
-    const response = await fetchProjectsApi(`/api/projects?${apiParams}`);
+    const [response, manage] = await Promise.all([
+        getDb(`/api/projects?${apiParams}`),
+        isOwner(),
+    ]);
     if (!response.ok) {
         throw new Error(`Failed to load project results (${response.status}).`);
     }
@@ -114,7 +118,7 @@ export default async function ProjectResultsLoader({
     // ProjectList renders the results or empty state, and ProjectPagination renders the page controls.
     return (
         <>
-            <ProjectList projects={projects} emptyState={resultEmptyState} />
+            <ProjectList projects={projects} emptyState={resultEmptyState} manage={manage} />
             <ProjectPagination
                 currentPage={currentPage}
                 totalPages={totalPages}

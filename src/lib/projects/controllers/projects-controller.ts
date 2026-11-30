@@ -1,5 +1,6 @@
 // Controllers validate API requests, call the project model, and return HTTP responses.
 import { NextRequest, NextResponse } from "next/server";
+import { isOwner } from "@/lib/auth/owner";
 import {
     deleteProjectById,
     getAllProjects,
@@ -85,6 +86,9 @@ export async function getProjects(request: NextRequest) {
 
 // POST /api/projects validates the project and inserts it into the database.
 export async function createProject(request: NextRequest) {
+    if (!(await isOwner())) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     if (
         request.headers
             .get("content-type")
@@ -163,6 +167,9 @@ export async function updateProject(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    if (!(await isOwner())) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const id = parseProjectId((await params).id);
     if (id === null || id > 2147483647) {
         return NextResponse.json(
@@ -223,6 +230,9 @@ export async function deleteProject(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    if (!(await isOwner())) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const id = parseProjectId((await params).id);
     if (id === null || id > 2147483647) {
         return NextResponse.json(

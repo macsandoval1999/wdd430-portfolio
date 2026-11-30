@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import ProjectForm from "@/src/components/projects/ProjectForm";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
 import { updateProject } from "@/src/lib/projects/projects-actions";
-import { fetchProjectsApi } from "@/src/lib/projects/projects-api";
+import { getDb } from "@/lib/getDb";
 import { parseProjectId } from "@/src/lib/projects/projects-validation";
 import type { Project } from "@/src/lib/projects/projects-types";
 
@@ -18,7 +18,7 @@ async function EditProjectForm({params}: {params: Promise<{ id: string }>}) {
     if (projectId === null || projectId > 2147483647) {
         notFound();
     }
-    const response = await fetchProjectsApi(`/api/projects/${projectId}`);
+    const response = await getDb(`/api/projects/${projectId}`);
     if (response.status === 404) {
         notFound();
     }
