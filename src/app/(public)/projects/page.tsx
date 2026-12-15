@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProjectListLoader from "@/src/components/projects/RecentProjectsLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
+import { publicPageMetadata } from "@/src/lib/utils/metadata";
 
-export const metadata: Metadata = {
-    title: "Projects",
-    description:
-        "Explore Marco Sandoval's school projects and future open-source work.",
-};
+export const metadata: Metadata = publicPageMetadata(
+    "Projects",
+    "Explore Marco Sandoval's school projects and future open-source work.",
+    "/projects"
+);
 
 export default function ProjectsPage() {
     return (

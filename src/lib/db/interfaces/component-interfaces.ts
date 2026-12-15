@@ -27,6 +27,15 @@ export interface ErrorBoundaryProps {
     retry: () => void;
 }
 
+export interface RouteMessageProps {
+    title: string;
+    description: string;
+    backHref: string;
+    backLabel: string;
+}
+
+export interface RouteErrorProps extends ErrorBoundaryProps, RouteMessageProps {}
+
 export interface DashboardSectionProps extends ChildrenProps {
     id: string;
     title: string;

@@ -4,7 +4,10 @@ import EditProjectLoader from "@/src/components/projects/EditProjectLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
 import type { ProjectRouteContext } from "@/src/lib/db/interfaces/projects-interfaces";
 
-export const metadata: Metadata = { title: "Edit Project" };
+export const metadata: Metadata = {
+    title: "Edit Project",
+    description: "Edit an existing portfolio project.",
+};
 
 export default function EditProjectPage({
     params,

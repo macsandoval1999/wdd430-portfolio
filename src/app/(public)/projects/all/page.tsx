@@ -4,12 +4,13 @@ import ProjectResultsLoader from "@/src/components/projects/ProjectResultsLoader
 import ProjectSearchLoader from "@/src/components/projects/ProjectSearchLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
 import type { ProjectPageProps } from "@/src/lib/db/interfaces/projects-interfaces";
+import { publicPageMetadata } from "@/src/lib/utils/metadata";
 
-export const metadata: Metadata = {
-    title: "All Projects",
-    description:
-        "Search, filter, and browse all school and open-source projects by Marco Sandoval.",
-};
+export const metadata: Metadata = publicPageMetadata(
+    "All Projects",
+    "Search, filter, and browse all school and open-source projects by Marco Sandoval.",
+    "/projects/all"
+);
 
 export default async function AllProjectsPage({
     searchParams,

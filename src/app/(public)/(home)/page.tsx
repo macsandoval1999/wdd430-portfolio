@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import RecentProjectsLoader from "@/src/components/projects/RecentProjectsLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
+
+export const metadata: Metadata = {
+    title: { absolute: "Marco Sandoval | Portfolio" },
+    description: "Explore Marco Sandoval's background and full-stack development projects.",
+};
 
 export default function Home() {
     return (

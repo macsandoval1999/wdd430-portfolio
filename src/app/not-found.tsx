@@ -1,6 +1,6 @@
 /* NOTE:
     Next.js displays this page when a URL does not match an existing route.
-    Project routes have their own not-found page for missing projects.
+    Individual routes have their own not-found pages for unavailable content.
     This page uses the root layout, so the site header and footer remain visible.
 */
 

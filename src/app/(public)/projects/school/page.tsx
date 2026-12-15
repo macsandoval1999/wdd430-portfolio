@@ -4,12 +4,13 @@ import ProjectResultsLoader from "@/src/components/projects/ProjectResultsLoader
 import ProjectSearchLoader from "@/src/components/projects/ProjectSearchLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
 import type { ProjectPageProps } from "@/src/lib/db/interfaces/projects-interfaces";
+import { publicPageMetadata } from "@/src/lib/utils/metadata";
 
-export const metadata: Metadata = {
-    title: "School Projects",
-    description:
-        "Projects Marco Sandoval has built as part of his software development coursework.",
-};
+export const metadata: Metadata = publicPageMetadata(
+    "School Projects",
+    "Projects Marco Sandoval has built as part of his software development coursework.",
+    "/projects/school"
+);
 
 export default async function SchoolProjectsPage({
     searchParams,

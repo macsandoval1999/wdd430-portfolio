@@ -47,7 +47,7 @@ The management forms use `MM/DD/YYYY` for full dates and `MM/YYYY` for expected 
 
 [sql/about.sql](./sql/about.sql) contains PostgreSQL table definitions and a snapshot of the current credential and milestone rows. It is intended for a **new empty database**; the configured database already has these tables and data. Review the snapshot before using it, since later edits will not automatically update it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can edit the home page in [src/app/(public)/(home)/page.tsx](./src/app/(public)/(home)/page.tsx).
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

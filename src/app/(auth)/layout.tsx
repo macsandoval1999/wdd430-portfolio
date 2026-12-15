@@ -1,4 +1,9 @@
 import type { ChildrenProps } from "@/src/lib/db/interfaces/component-interfaces";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+};
 
 export default function AuthLayout({ children }: ChildrenProps) {
     return (

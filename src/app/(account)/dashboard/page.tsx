@@ -9,7 +9,10 @@ import {
     ProjectRows,
 } from "@/components/dashboard/DashboardRows";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = {
+    title: "Dashboard",
+    description: "Manage portfolio projects, credentials, and milestones.",
+};
 
 const linkClassName = "font-mono text-sm text-accent-bright underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright motion-reduce:transition-none";
 

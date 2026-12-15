@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 import { requirePageOwner } from "@/lib/auth/owner";
 import type { ChildrenProps } from "@/src/lib/db/interfaces/component-interfaces";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+};
 
 async function OwnerGuard() {
     await requirePageOwner();

@@ -2,6 +2,12 @@ import { Suspense } from "react";
 import CreateAboutContent from "@/src/components/about/CreateAboutLoader";
 import SectionLoading from "@/components/behaviors/SectionLoading";
 import type { CreateAboutContentProps } from "@/src/lib/db/interfaces/about-interfaces";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Create Credential or Milestone",
+    description: "Add a credential or milestone to the portfolio.",
+};
 
 export default function CreateAboutPage({
     searchParams,

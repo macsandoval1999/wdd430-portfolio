@@ -2,6 +2,12 @@ import { Suspense } from "react";
 import EditAboutContent from "@/src/components/about/EditAboutLoader";
 import SectionLoading from "@/components/behaviors/SectionLoading";
 import type { EditAboutContentProps } from "@/src/lib/db/interfaces/about-interfaces";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Edit Credential or Milestone",
+    description: "Edit a portfolio credential or milestone.",
+};
 
 export default function EditAboutPage({
     params,

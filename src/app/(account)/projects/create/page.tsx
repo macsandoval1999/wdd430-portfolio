@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import ProjectForm from "@/components/projects/ProjectForm";
 import { createProject } from "@/src/lib/actions/projects-actions";
 
-export const metadata: Metadata = { title: "Create Project" };
+export const metadata: Metadata = {
+    title: "Create Project",
+    description: "Add a project to the portfolio.",
+};
 
 export default function CreateProjectPage() {
     return (

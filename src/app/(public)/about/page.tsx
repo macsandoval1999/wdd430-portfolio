@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import TimelineLoader from "@/src/components/about/TimelineLoader";
 import CredentialListLoader from "@/src/components/about/CredentialListLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
+import { publicPageMetadata } from "@/src/lib/utils/metadata";
 
-export const metadata: Metadata = {
-    title: "About",
-    description:
-        "Learn about Marco Sandoval's background and the milestones along the way.",
-};
+export const metadata: Metadata = publicPageMetadata(
+    "About",
+    "Learn about Marco Sandoval's background and the milestones along the way.",
+    "/about"
+);
 
 export default function About() {
     return (
