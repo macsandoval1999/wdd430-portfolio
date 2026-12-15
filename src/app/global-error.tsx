@@ -8,14 +8,12 @@
 
 import "./globals.css";
 import AppError from "./error";
+import type { ErrorBoundaryProps } from "@/src/lib/db/interfaces/component-interfaces";
 
 export default function GlobalError({
     error,
     retry,
-}: {
-    error: unknown;
-    retry: () => void;
-}) {
+}: ErrorBoundaryProps) {
     return (
         <html lang="en">
             <body>

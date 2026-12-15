@@ -1,13 +1,11 @@
 import CredentialSymbol from "./CredentialSymbol";
-import type { Credential } from "@/src/lib/about/about-types";
+import type { CredentialCardProps } from "@/src/lib/db/interfaces/about-interfaces";
 import AboutCardActions from "./AboutCardActions";
 
-interface CredentialCardProps {
-    credential: Credential;
-    manage?: boolean;
-}
-
-export default function CredentialCard({ credential, manage = false }: CredentialCardProps) {
+export default function CredentialCard({
+    credential,
+    manage = false,
+}: CredentialCardProps) {
     const className = `flex min-h-28 flex-col justify-between gap-3 border-2 p-5 text-foreground shadow-[4px_4px_0_#090609] transition duration-200 ease-out hover:-translate-y-1 hover:border-accent-bright hover:shadow-[6px_6px_0_#090609] motion-reduce:transition-none ${
         credential.completed
             ? "border-accent bg-[linear-gradient(135deg,#35161f,var(--surface))]"
@@ -34,7 +32,11 @@ export default function CredentialCard({ credential, manage = false }: Credentia
                 >
                     {content}
                 </a>
-                <AboutCardActions kind="credential" id={credential.id} name={credential.name} />
+                <AboutCardActions
+                    kind="credential"
+                    id={credential.id}
+                    name={credential.name}
+                />
             </article>
         );
     }
@@ -53,7 +55,13 @@ export default function CredentialCard({ credential, manage = false }: Credentia
     return (
         <article className={className}>
             {content}
-            {manage && <AboutCardActions kind="credential" id={credential.id} name={credential.name} />}
+            {manage && (
+                <AboutCardActions
+                    kind="credential"
+                    id={credential.id}
+                    name={credential.name}
+                />
+            )}
         </article>
     );
 }

@@ -12,8 +12,11 @@ import { redirect } from "next/navigation";
 // ProjectList displays the projects, and ProjectPagination provides the page navigation.
 import ProjectList from "./ProjectList";
 import ProjectPagination from "./ProjectPagination";
-// fetchProjectsApi requests the filtered projects and page count from the API.
-import { getDb } from "@/lib/getDb";
+// The model retrieves filtered projects and their page count.
+import {
+    getFilteredProjects,
+    getProjectsPageCount,
+} from "@/src/lib/db/models/projects-models";
 import { isOwner } from "@/lib/auth/owner";
 // These helpers validate the URL parameters and provide defaults when needed.
 import {
@@ -22,21 +25,9 @@ import {
     parseProjectPage,
     parseProjectSearchQuery,
     parseProjectSort,
-} from "@/src/lib/projects/projects-validation";
+} from "@/src/lib/utils/projects-validation";
 // ProjectType defines the valid fixed project types.
-import type { Project, ProjectType } from "@/src/lib/projects/projects-types";
-
-/****** INTERFACE ******/
-// The results component receives the route, search parameters, optional fixed type, and optional empty state.
-interface ProjectResultsLoaderProps {
-    pathname: string;
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-    fixedType?: ProjectType;
-    emptyState?: {
-        title: string;
-        description: string;
-    };
-}
+import type { ProjectResultsLoaderProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /***** The ProjectResultsLoader component *****/
 // Load the current page of projects and render the list and pagination controls.
@@ -57,30 +48,16 @@ export default async function ProjectResultsLoader({
     }
     const sort = parseProjectSort(params.sort);
     const order = parseProjectOrder(params.order);
-    // The API returns the matching projects and page count, correcting an out-of-range page.
-    const apiParams = new URLSearchParams({
-        query,
-        page: String(page),
-        type: projectType,
-        sort,
-        order,
-    });
-    const [response, manage] = await Promise.all([
-        getDb(`/api/projects?${apiParams}`),
+    // Load the matching projects and page count, correcting an out-of-range page.
+    const [projects, totalPages, manage] = await Promise.all([
+        getFilteredProjects(query, page, { type: projectType, sort, order }),
+        getProjectsPageCount(query, projectType),
         isOwner(),
     ]);
-    if (!response.ok) {
-        throw new Error(`Failed to load project results (${response.status}).`);
+    let currentPage = page;
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
     }
-    const {
-        projects,
-        totalPages,
-        currentPage,
-    }: {
-        projects: Project[];
-        totalPages: number;
-        currentPage: number;
-    } = await response.json();
 
     // Redirect to the last available page, retaining the non-default search and browse parameters.
     if (page !== currentPage) {
@@ -118,7 +95,11 @@ export default async function ProjectResultsLoader({
     // ProjectList renders the results or empty state, and ProjectPagination renders the page controls.
     return (
         <>
-            <ProjectList projects={projects} emptyState={resultEmptyState} manage={manage} />
+            <ProjectList
+                projects={projects}
+                emptyState={resultEmptyState}
+                manage={manage}
+            />
             <ProjectPagination
                 currentPage={currentPage}
                 totalPages={totalPages}

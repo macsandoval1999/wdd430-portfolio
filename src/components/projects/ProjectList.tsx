@@ -9,23 +9,7 @@
 /***** Imports *****/
 // ProjectCard is a component we made that displays individual project details in a card format.
 import ProjectCard from "./ProjectCard";
-// Project type so we can type the props of the ProjectList component correctly.
-import type { Project } from "@/src/lib/projects/projects-types";
-
-/***** Interface *****/
-// The ProjectListProps interface defines the expected structure of the props for the ProjectList component.
-// This is used to type the props of the ProjectList component.
-// It includes an array of projects, an optional limit on the number of projects to display, and an optional empty state message.
-// With this interface, we are essentially saying that the ProjectList component expects an array of projects, and optionally a limit and an empty state message.
-interface ProjectListProps {
-    projects: Project[];
-    limit?: number;
-    manage?: boolean;
-    emptyState?: {
-        title: string;
-        description: string;
-    };
-}
+import type { ProjectListProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /***** The ProjectList component *****/
 // Renders a list of ProjectCard components, passing project data as props.

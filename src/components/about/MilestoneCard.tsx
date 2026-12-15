@@ -1,11 +1,6 @@
 import CredentialSymbol from "./CredentialSymbol";
-import type { Milestone } from "@/src/lib/about/about-types";
+import type { MilestoneCardProps } from "@/src/lib/db/interfaces/about-interfaces";
 import AboutCardActions from "./AboutCardActions";
-
-interface MilestoneCardProps extends Milestone {
-    milestoneNumber: number;
-    manage?: boolean;
-}
 
 // The component uses destructuring to access props directly in the function parameters.
 export default function MilestoneCard({
@@ -81,7 +76,9 @@ export default function MilestoneCard({
                     </a>
                 </p>
             )}
-            {manage && <AboutCardActions kind="milestone" id={id} name={title} />}
+            {manage && (
+                <AboutCardActions kind="milestone" id={id} name={title} />
+            )}
         </article>
     );
 }

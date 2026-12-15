@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import { io } from "next/cache";
-import { CredentialSchema } from "../about-schemas";
-import { getAllCredentials, getCredentialById, insertCredential, updateCredentialById, deleteCredentialById } from "../models/credentials-model";
+import { parseCredential } from "../models/schemas/about-schemas";
+import {
+    getAllCredentials,
+    getCredentialById,
+    insertCredential,
+    updateCredentialById,
+    deleteCredentialById,
+} from "../models/credentials-model";
 import { createAboutController } from "./about-controller";
 
-const controller = createAboutController("credential", CredentialSchema, {
-    get: getCredentialById, insert: insertCredential, update: updateCredentialById, delete: deleteCredentialById,
+const controller = createAboutController("credential", parseCredential, {
+    get: getCredentialById,
+    insert: insertCredential,
+    update: updateCredentialById,
+    delete: deleteCredentialById,
 });
 export const getCredential = controller.get;
 export const createCredential = controller.create;
@@ -18,6 +27,9 @@ export async function getCredentials() {
         return NextResponse.json(await getAllCredentials());
     } catch (error) {
         console.error("GET /api/credentials failed:", error);
-        return NextResponse.json({ error: "Failed to load credentials" }, { status: 500 });
+        return NextResponse.json(
+            { error: "Failed to load credentials" },
+            { status: 500 }
+        );
     }
 }

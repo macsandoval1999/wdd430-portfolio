@@ -1,38 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-// notFound tells Next.js to render the nearest project not-found.tsx.
-import { notFound } from "next/navigation";
-import ProjectForm from "@/src/components/projects/ProjectForm";
+import EditProjectLoader from "@/src/components/projects/EditProjectLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
-import { updateProject } from "@/src/lib/projects/projects-actions";
-import { getDb } from "@/lib/getDb";
-import { parseProjectId } from "@/src/lib/projects/projects-validation";
-import type { Project } from "@/src/lib/projects/projects-types";
+import type { ProjectRouteContext } from "@/src/lib/db/interfaces/projects-interfaces";
 
 export const metadata: Metadata = { title: "Edit Project" };
 
-async function EditProjectForm({params}: {params: Promise<{ id: string }>}) {
-    const { id } = await params;
-    const projectId = parseProjectId(id);
-    // Invalid IDs and projects missing from the API both use the project not-found page.
-    if (projectId === null || projectId > 2147483647) {
-        notFound();
-    }
-    const response = await getDb(`/api/projects/${projectId}`);
-    if (response.status === 404) {
-        notFound();
-    }
-    // Other API failures are unexpected errors and are handled by projects/error.tsx.
-    if (!response.ok) {
-        throw new Error(`Failed to load project (${response.status}).`);
-    }
-    const project: Project = await response.json();
-
-    const action = updateProject.bind(null, id);
-    return <ProjectForm action={action} project={project} />;
-}
-
-export default function EditProjectPage({params}: {params: Promise<{ id: string }>}) {
+export default function EditProjectPage({
+    params,
+}: ProjectRouteContext) {
     return (
         <>
             <header className="mb-8">
@@ -47,11 +23,11 @@ export default function EditProjectPage({params}: {params: Promise<{ id: string 
                 fallback={
                     <SectionLoading
                         label="Loading project..."
-                        variant="projects"
+                        variant="form"
                     />
                 }
             >
-                <EditProjectForm params={params} />
+                <EditProjectLoader params={params} />
             </Suspense>
         </>
     );

@@ -20,16 +20,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 // ReactNode types the previous and next actions, which can be links or disabled spans.
 import type { ReactNode } from "react";
-
-
-
-/****** INTERFACES *******/
-// ProjectPaginationProps defines the current page and total page count for pagination.
-// We define the interface so the component receives the current page and total page count as props.
-interface ProjectPaginationProps {
-    currentPage: number;
-    totalPages: number;
-}
+import type { ProjectPaginationProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 
 

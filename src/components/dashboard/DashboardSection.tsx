@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { DashboardSectionProps } from "@/src/lib/db/interfaces/component-interfaces";
 
 export default function DashboardSection({
     id,
@@ -9,13 +9,7 @@ export default function DashboardSection({
     action,
     children,
     className = "",
-}: {
-    id: string;
-    title: string;
-    action?: ReactNode;
-    children: ReactNode;
-    className?: string;
-}) {
+}: DashboardSectionProps) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (

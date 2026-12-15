@@ -10,7 +10,7 @@ import Link from "next/link";
 // useEffect allows us to perform side effects in a functional component
 // useState allows us to add state to a functional component
 import { Suspense, useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { OwnerNavigationProps } from "@/src/lib/db/interfaces/component-interfaces";
 // NavLinks which is a layout component we made for the navigation links in the header
 import NavLinks from "./NavLinks";
 
@@ -18,7 +18,7 @@ import NavLinks from "./NavLinks";
 
 /****** The Header component ******/
 // Takes in no props and renders the header component with navigation links and scroll-based visibility behavior
-export default function Header({ ownerNavigation }: { ownerNavigation: ReactNode }) {
+export default function Header({ ownerNavigation }: OwnerNavigationProps) {
     // set a state called isHidden to track whether the header should be hidden or visible. setIsHidden is the function that can be used to update this state.
     const [isHidden, setIsHidden] = useState(false);
 

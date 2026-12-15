@@ -42,7 +42,7 @@ function createDialog() {
     const loaded = { exports: {} };
     const dependencies = {
         react: { useRef: () => refs.shift() },
-        "@/src/lib/projects/projects-actions": {
+        "@/src/lib/actions/projects-actions": {
             deleteProject: (id) => { calls.push(`delete ${id}`); },
         },
     };

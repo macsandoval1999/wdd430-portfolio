@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import ProjectResultsLoader from "@/src/components/projects/ProjectResultsLoader";
 import ProjectSearchLoader from "@/src/components/projects/ProjectSearchLoader";
 import SectionLoading from "@/src/components/behaviors/SectionLoading";
+import type { ProjectPageProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 export const metadata: Metadata = {
     title: "Open Source Projects",
@@ -12,9 +13,7 @@ export const metadata: Metadata = {
 
 export default async function OpenSourceProjectsPage({
     searchParams,
-}: {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: ProjectPageProps) {
     return (
         <>
             <header className="mb-8">

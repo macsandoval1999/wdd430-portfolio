@@ -3,15 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export interface SubNavLinkItem {
-    href: string;
-    label: string;
-}
-
-interface SubNavLinksProps {
-    links: SubNavLinkItem[];
-    label: string;
-}
+import type { SubNavLinksProps } from "@/src/lib/db/interfaces/component-interfaces";
 
 export default function SubNavLinks({ links, label }: SubNavLinksProps) {
     const pathname = usePathname();

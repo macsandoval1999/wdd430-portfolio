@@ -1,1 +1,4 @@
-export { getMilestones as GET, createMilestone as POST } from "@/lib/about/controllers/milestones-controller";
+export {
+    getMilestones as GET,
+    createMilestone as POST,
+} from "@/src/lib/db/controllers/milestones-controller";

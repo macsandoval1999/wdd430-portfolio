@@ -1,8 +1,8 @@
-import type { MilestoneType } from "./about-types";
-import { MilestoneTypeSchema } from "./about-schemas";
+import type { MilestoneType } from "../db/types/about-types";
+import { isValidMilestoneType } from "../db/models/schemas/about-schemas";
 
 export function isMilestoneType(value: unknown): value is MilestoneType {
-    return MilestoneTypeSchema.safeParse(value).success;
+    return isValidMilestoneType(value);
 }
 
 // Returns the id as a number only if it is a positive integer (e.g. "12"), otherwise null.

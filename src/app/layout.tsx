@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ChildrenProps } from "@/src/lib/db/interfaces/component-interfaces";
 import { Suspense } from "react";
 import "./globals.css";
 import Header from "@/src/components/layout/Header";
@@ -51,9 +52,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
     children,
-}: {
-    children: React.ReactNode;
-}) {
+}: ChildrenProps) {
     return (
         <html lang="en" data-scroll-behavior="smooth" className="scroll-smooth motion-reduce:scroll-auto">
             <body>

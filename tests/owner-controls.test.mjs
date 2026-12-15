@@ -87,7 +87,7 @@ test("owner navigation only renders for an owner", async () => {
     let owner = false;
     const OwnerNavigation = load("../src/components/layout/OwnerNavigation.tsx", {
         "@/lib/auth/owner": { isOwner: async () => owner },
-        "@/lib/auth/auth-actions": { logout: async () => {} },
+        "@/src/lib/actions/auth-actions": { logout: async () => {} },
         "./NavLinks": { DashboardNavLink: () => React.createElement("li", null, "Dashboard") },
     }).default;
     assert.equal(await OwnerNavigation(), null);
@@ -120,17 +120,20 @@ test("dashboard navigation highlights only dashboard routes", () => {
 
 test("dashboard projects use management rows rather than project cards", async () => {
     const DashboardSection = load("../src/components/dashboard/DashboardSection.tsx").default;
-    const Dashboard = load("../src/app/(account)/dashboard/page.tsx", {
+    const { ProjectRows } = load("../src/components/dashboard/DashboardRows.tsx", {
         "next/link": { default: Link, __esModule: true },
-        "@/lib/projects/models/projects-models": { getAllProjects: async () => [project] },
+        "@/src/lib/db/models/projects-models": { getAllProjects: async () => [project] },
         "@/components/projects/DeleteProjectButton": { default: Delete, __esModule: true },
-        "@/lib/auth/auth-actions": { logout: async () => {} },
-        "@/lib/about/models/credentials-model": { getAllCredentials: async () => [] },
-        "@/lib/about/models/milestones-model": { getAllMilestones: async () => [] },
+        "@/src/lib/db/models/credentials-model": { getAllCredentials: async () => [] },
+        "@/src/lib/db/models/milestones-model": { getAllMilestones: async () => [] },
         "@/components/about/DeleteAboutButton": { default: Delete, __esModule: true },
-        "@/components/dashboard/DashboardSection": { default: DashboardSection, __esModule: true },
-    }).default;
-    const html = renderToStaticMarkup(await Dashboard());
+        "@/lib/auth/owner": { requirePageOwner: async () => {} },
+    });
+    const html = renderToStaticMarkup(React.createElement(DashboardSection, {
+        id: "projects",
+        title: "Your projects",
+        action: React.createElement(Link, { href: "/projects/create" }, "Add project"),
+    }, await ProjectRows()));
     assert.match(html, /id="projects-heading".*href="\/projects\/create"[^>]*>Add project<\/a>.*id="projects-content"/);
     assert.match(html, /id="projects-content"[^>]*>.*<ul[^>]*><li[^>]*>.*Project/);
     assert.match(html, /href="\/projects\/9\/edit"/);

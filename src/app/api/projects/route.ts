@@ -2,4 +2,4 @@
 export {
     getProjects as GET,
     createProject as POST,
-} from "@/src/lib/projects/controllers/projects-controller";
+} from "@/src/lib/db/controllers/projects-controller";

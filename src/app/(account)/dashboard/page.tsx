@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import DashboardSection from "@/components/dashboard/DashboardSection";
+import SectionLoading from "@/components/behaviors/SectionLoading";
 import {
-    DashboardRowsLoading,
     CredentialRows,
     MilestoneRows,
     ProjectRows,
@@ -26,7 +26,7 @@ export default function DashboardPage() {
                 title="Your projects"
                 action={<Link href="/projects/create" className={linkClassName}>Add project</Link>}
             >
-                <Suspense fallback={<DashboardRowsLoading label="projects" />}>
+                <Suspense fallback={<SectionLoading label="Loading projects..." variant="rows" />}>
                     <ProjectRows />
                 </Suspense>
             </DashboardSection>
@@ -36,7 +36,7 @@ export default function DashboardPage() {
                 className="mt-12"
                 action={<Link href="/about/create?kind=credential" className={linkClassName}>Add credential</Link>}
             >
-                <Suspense fallback={<DashboardRowsLoading label="credentials" />}>
+                <Suspense fallback={<SectionLoading label="Loading credentials..." variant="rows" />}>
                     <CredentialRows />
                 </Suspense>
             </DashboardSection>
@@ -46,7 +46,7 @@ export default function DashboardPage() {
                 className="mt-12"
                 action={<Link href="/about/create?kind=milestone" className={linkClassName}>Add milestone</Link>}
             >
-                <Suspense fallback={<DashboardRowsLoading label="milestones" />}>
+                <Suspense fallback={<SectionLoading label="Loading milestones..." variant="rows" />}>
                     <MilestoneRows />
                 </Suspense>
             </DashboardSection>

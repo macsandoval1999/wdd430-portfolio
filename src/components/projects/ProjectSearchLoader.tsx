@@ -15,17 +15,9 @@ import {
     parseProjectOrder,
     parseProjectSearchQuery,
     parseProjectSort,
-} from "@/src/lib/projects/projects-validation";
-// ProjectType defines the valid fixed project types.
-import type { ProjectType } from "@/src/lib/projects/projects-types";
-
-/****** INTERFACE ******/
-// The loader receives the page's search parameters, an optional fixed type, and whether to show browse filters.
-interface ProjectSearchLoaderProps {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-    fixedType?: ProjectType;
-    showBrowseFilters?: boolean;
-}
+} from "@/src/lib/utils/projects-validation";
+// The loader's props describe the URL parameters and optional fixed type.
+import type { ProjectSearchLoaderProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /***** The ProjectSearchLoader component *****/
 // Wait for the search parameters and prepare the values passed to the client component.

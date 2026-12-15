@@ -15,14 +15,18 @@ import { revalidatePath } from "next/cache";
 // redirect is used to navigate to a different page after project operations.
 import { redirect } from "next/navigation";
 // Write through the model only after checking the owner session.
-import { deleteProjectById, insertProject, updateProjectById } from "./models/projects-models";
+import {
+    deleteProjectById,
+    insertProject,
+    updateProjectById,
+} from "../db/models/projects-models";
 import { requireOwner } from "@/lib/auth/owner";
 // Import the project form schema and validation error formatter.
-import { formatProjectFormErrors, ProjectFormSchema } from "./projects-schemas";
+import { parseProjectForm } from "../db/models/schemas/projects-schemas";
 // import parseProjectId so that we can validate and parse project IDs.
-import { parseProjectId } from "./projects-validation";
+import { parseProjectId } from "../utils/projects-validation";
 // Import project form state type for type safety.
-import type { ProjectFormState } from "./projects-types";
+import type { ProjectFormState } from "../db/interfaces/projects-interfaces";
 
 /****** HELPER FUNCTIONS ******/
 // readProjectForm reads and validates project form data using the ProjectFormSchema.
@@ -38,7 +42,7 @@ function readProjectForm(formData: FormData) {
         course: formData.get("course"),
         lastUpdated: formData.get("lastUpdated"),
     };
-    return ProjectFormSchema.safeParse(raw);
+    return parseProjectForm(raw);
 }
 
 // refreshProjects triggers a revalidation of the project list on the frontend.
@@ -58,7 +62,7 @@ export async function createProject(
     await requireOwner();
     const parsed = readProjectForm(formData);
     if (!parsed.success) {
-        return formatProjectFormErrors(parsed.error);
+        return parsed.formState;
     }
 
     try {
@@ -86,7 +90,7 @@ export async function updateProject(
     }
     const parsed = readProjectForm(formData);
     if (!parsed.success) {
-        return formatProjectFormErrors(parsed.error);
+        return parsed.formState;
     }
 
     try {

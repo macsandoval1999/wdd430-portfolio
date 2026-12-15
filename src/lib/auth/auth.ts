@@ -1,18 +1,15 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
-import { z } from "zod";
 import { authConfig } from "@/lib/auth/auth.config";
+import { parseOwnerCredentials } from "@/lib/auth/auth-schemas";
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
     ...authConfig,
     providers: [
         Credentials({
             async authorize(credentials) {
-                const parsed = z.object({
-                    email: z.string().trim().email(),
-                    password: z.string().min(1).max(72),
-                }).safeParse(credentials);
+                const parsed = parseOwnerCredentials(credentials);
                 if (!parsed.success) return null;
                 if (Buffer.byteLength(parsed.data.password, "utf8") > 72) return null;
 

@@ -1,13 +1,10 @@
 import MilestoneCard from "./MilestoneCard";
-import type { Milestone } from "@/src/lib/about/about-types";
+import type { MilestoneListProps } from "@/src/lib/db/interfaces/about-interfaces";
 
-// The MilestoneListProps interface defines the expected structure of the milestones array.
-interface MilestoneListProps {
-    milestones: Milestone[];
-    manage?: boolean;
-}
-
-export default function Timeline({ milestones, manage = false }: MilestoneListProps) {
+export default function Timeline({
+    milestones,
+    manage = false,
+}: MilestoneListProps) {
     // Copy before sorting so the prop array isn't mutated; newest completionDate first.
     const sortedMilestones = [...milestones].sort(
         (a, b) =>

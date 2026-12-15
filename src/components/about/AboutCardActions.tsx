@@ -1,7 +1,8 @@
 import Link from "next/link";
 import DeleteAboutButton from "./DeleteAboutButton";
+import type { AboutCardActionsProps } from "@/src/lib/db/interfaces/about-interfaces";
 
-export default function AboutCardActions({ kind, id, name }: { kind: "credential" | "milestone"; id: number; name: string }) {
+export default function AboutCardActions({ kind, id, name }: AboutCardActionsProps) {
     return (
         <div className="mt-4 flex items-center gap-5 border-t border-border pt-4">
             <Link

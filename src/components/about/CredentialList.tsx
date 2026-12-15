@@ -1,10 +1,5 @@
 import CredentialCard from "./CredentialCard";
-import type { Credential } from "@/src/lib/about/about-types";
-
-interface CredentialListProps {
-    credentials: Credential[];
-    manage?: boolean;
-}
+import type { CredentialListProps } from "@/src/lib/db/interfaces/about-interfaces";
 
 function getDateTimestamp(date: string | null): number | undefined {
     if (!date) return undefined;
@@ -39,7 +34,10 @@ function getDateTimestamp(date: string | null): number | undefined {
     return timestamp;
 }
 
-export default function CredentialList({ credentials, manage = false }: CredentialListProps) {
+export default function CredentialList({
+    credentials,
+    manage = false,
+}: CredentialListProps) {
     const sortedCredentials = [...credentials].sort((a, b) => {
         if (a.completed !== b.completed) {
             if (a.completed) {

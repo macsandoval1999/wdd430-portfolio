@@ -1,11 +1,16 @@
-import { auth } from "@/auth";
+import { auth } from "@/src/lib/auth/auth";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 
 export async function isOwner() {
     await connection();
     try {
         const session = await auth();
-        return session?.user?.email?.toLowerCase() === process.env.OWNER_EMAIL?.trim().toLowerCase() && !!process.env.OWNER_EMAIL;
+        return (
+            session?.user?.email?.toLowerCase() ===
+                process.env.OWNER_EMAIL?.trim().toLowerCase() &&
+            !!process.env.OWNER_EMAIL
+        );
     } catch {
         return false;
     }
@@ -14,5 +19,11 @@ export async function isOwner() {
 export async function requireOwner() {
     if (!(await isOwner())) {
         throw new Error("Not authenticated as the portfolio owner.");
+    }
+}
+
+export async function requirePageOwner() {
+    if (!(await isOwner())) {
+        redirect("/login");
     }
 }

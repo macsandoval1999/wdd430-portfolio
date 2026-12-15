@@ -1,12 +1,12 @@
 import CredentialList from "./CredentialList";
-import { getDb } from "@/lib/getDb";
-import type { Credential } from "@/lib/about/about-types";
+import { getAllCredentials } from "@/src/lib/db/models/credentials-model";
 import { isOwner } from "@/lib/auth/owner";
 
 // Async Server Component: fetches credentials from the database, so wrap it in <Suspense> where it is used.
 export default async function CredentialListLoader() {
-    const [response, manage] = await Promise.all([getDb("/api/credentials"), isOwner()]);
-    if (!response.ok) throw new Error(`Failed to load credentials (${response.status}).`);
-    const credentials: Credential[] = await response.json();
+    const [credentials, manage] = await Promise.all([
+        getAllCredentials(),
+        isOwner(),
+    ]);
     return <CredentialList credentials={credentials} manage={manage} />;
 }

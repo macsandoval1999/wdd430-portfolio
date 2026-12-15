@@ -10,7 +10,7 @@ import Link from "next/link";
 // DeleteProjectButton is a component we made that renders a delete button with a confirmation prompt before deletion. It is used here to allow users to delete a project directly from the project card.
 import DeleteProjectButton from "./DeleteProjectButton";
 // Project type so we can type the props of the ProjectCard component correctly.
-import type { Project } from "@/src/lib/projects/projects-types";
+import type { ProjectCardProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /***** The ProjectCard component *****/
 // Takes in a Project object as props and renders a card with project details, including title, description, technologies, course, repository link, website link, last updated date, and edit/delete actions.
@@ -24,7 +24,7 @@ export default function ProjectCard({
     website,
     course,
     manage = false,
-}: Project & { manage?: boolean }) {
+}: ProjectCardProps) {
     return (
         <article className="row-span-8 grid min-w-0 grid-rows-subgrid gap-y-0 break-words border-2 border-l-[5px] border-border border-l-accent bg-surface p-[1.4rem] shadow-[4px_4px_0_#090609] transition duration-200 ease-out hover:border-accent-bright hover:shadow-[6px_6px_0_#090609] motion-reduce:transition-none [&_strong]:text-foreground">
             <h3 className="row-start-1 mb-[0.65rem] mt-0 text-[1.35rem] leading-[1.3] text-foreground">
@@ -70,17 +70,19 @@ export default function ProjectCard({
             <p className="row-start-7 mb-0 mt-4 w-full text-right font-mono text-[0.8rem] text-muted">
                 <strong>Last Updated:</strong> {last_updated}
             </p>
-            {manage && <div className="row-start-8 mt-4 flex items-center gap-5 border-t border-border pt-4">
-                <Link
-                    href={`/projects/${id}/edit`}
-                    aria-label={`Edit ${title}`}
-                    className="font-mono text-sm text-accent-bright underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
-                >
-                    Edit
-                </Link>
-                {/* Render the delete button while passing the project id and title as props. */}
-                <DeleteProjectButton id={id} title={title} />
-            </div>}
+            {manage && (
+                <div className="row-start-8 mt-4 flex items-center gap-5 border-t border-border pt-4">
+                    <Link
+                        href={`/projects/${id}/edit`}
+                        aria-label={`Edit ${title}`}
+                        className="font-mono text-sm text-accent-bright underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
+                    >
+                        Edit
+                    </Link>
+                    {/* Render the delete button while passing the project id and title as props. */}
+                    <DeleteProjectButton id={id} title={title} />
+                </div>
+            )}
         </article>
     );
 }

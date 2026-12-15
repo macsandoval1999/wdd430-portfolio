@@ -13,17 +13,15 @@
 // useRef gives us access to the dialog and its cancel button.
 import { useRef } from "react";
 // deleteProject is the server action that removes the selected project.
-import { deleteProject } from "@/src/lib/projects/projects-actions";
+import { deleteProject } from "@/src/lib/actions/projects-actions";
+import type { DeleteProjectButtonProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /***** The DeleteProjectButton component *****/
 // Takes the project ID and title so the dialog can confirm which project will be deleted.
 export default function DeleteProjectButton({
     id,
     title,
-}: {
-    id: number;
-    title: string;
-}) {
+}: DeleteProjectButtonProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
     // Bind the project ID to the server action used by the confirmation form.
@@ -69,7 +67,8 @@ export default function DeleteProjectButton({
                 onClick={(event) => {
                     // A backdrop click targets the dialog, but must also fall outside its box.
                     if (event.target === event.currentTarget) {
-                        const bounds = event.currentTarget.getBoundingClientRect();
+                        const bounds =
+                            event.currentTarget.getBoundingClientRect();
                         if (
                             event.clientX < bounds.left ||
                             event.clientX > bounds.right ||
@@ -88,7 +87,10 @@ export default function DeleteProjectButton({
                             <p className="mb-2 mt-0 font-mono text-xs font-bold uppercase tracking-[0.15em] text-accent-bright">
                                 Confirm deletion
                             </p>
-                            <h2 id={`delete-title-${id}`} className="m-0 text-2xl leading-tight">
+                            <h2
+                                id={`delete-title-${id}`}
+                                className="m-0 text-2xl leading-tight"
+                            >
                                 Delete project?
                             </h2>
                         </div>
@@ -101,10 +103,16 @@ export default function DeleteProjectButton({
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <p id={`delete-description-${id}`} className="mb-0 mt-4 text-muted">
+                    <p
+                        id={`delete-description-${id}`}
+                        className="mb-0 mt-4 text-muted"
+                    >
                         Delete &quot;{title}&quot;? This cannot be undone.
                     </p>
-                    <form action={action} className="mt-6 flex flex-wrap items-center gap-5">
+                    <form
+                        action={action}
+                        className="mt-6 flex flex-wrap items-center gap-5"
+                    >
                         <button
                             ref={cancelButtonRef}
                             type="button"

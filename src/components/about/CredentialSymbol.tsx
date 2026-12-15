@@ -1,11 +1,7 @@
 import Image from "next/image";
 
-export type CredentialSymbolType = "certificate" | "degree" | "course";
-
-interface CredentialSymbolProps {
-    type: CredentialSymbolType;
-    className?: string;
-}
+import type { CredentialSymbolType } from "@/src/lib/db/types/about-types";
+import type { CredentialSymbolProps } from "@/src/lib/db/interfaces/about-interfaces";
 
 export default function CredentialSymbol({
     type,

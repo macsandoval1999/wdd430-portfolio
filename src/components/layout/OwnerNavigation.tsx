@@ -1,12 +1,14 @@
 import { isOwner } from "@/lib/auth/owner";
-import { logout } from "@/lib/auth/auth-actions";
+import { logout } from "@/src/lib/actions/auth-actions";
 import { DashboardNavLink } from "./NavLinks";
 
 export default async function OwnerNavigation() {
     if (!(await isOwner())) return null;
 
     return (
-        <><DashboardNavLink /><li>
+        <>
+            <DashboardNavLink />
+            <li>
                 <form action={logout}>
                     <button
                         type="submit"
@@ -15,6 +17,7 @@ export default async function OwnerNavigation() {
                         Sign out
                     </button>
                 </form>
-            </li></>
+            </li>
+        </>
     );
 }

@@ -5,16 +5,16 @@ import type {
     ProjectOrder,
     ProjectSort,
     ProjectType,
-} from "./projects-types";
+} from "../db/types/projects-types";
 // We import validation schemas for project-related data to ensure input values conform to expected formats.
 import {
-    PositiveIntegerSchema,
-    ProjectFilterSchema,
-    ProjectOrderSchema,
-    ProjectSearchQuerySchema,
-    ProjectSortSchema,
-    ProjectTypeSchema,
-} from "./projects-schemas";
+    parsePositiveInteger,
+    parseProjectFilterValue,
+    parseProjectOrderValue,
+    parseProjectSearchValue,
+    parseProjectSortValue,
+    parseProjectTypeValue,
+} from "../db/models/schemas/projects-schemas";
 
 /****** CONSTANTS ******/
 // Maximum allowed page number for project pagination.
@@ -23,7 +23,7 @@ const MAX_PAGE_NUMBER = 1_000_000;
 /****** VALIDATION FUNCTIONS ******/
 // Check whether an unknown value is a valid project type.
 export function isProjectType(value: unknown): value is ProjectType {
-    const parsed = ProjectTypeSchema.safeParse(value);
+    const parsed = parseProjectTypeValue(value);
     if (!parsed.success) {
         return false;
     }
@@ -33,7 +33,7 @@ export function isProjectType(value: unknown): value is ProjectType {
 
 // Clean the search query, or use an empty query for invalid input.
 export function parseProjectSearchQuery(value: unknown): string {
-    const parsed = ProjectSearchQuerySchema.safeParse(value);
+    const parsed = parseProjectSearchValue(value);
     if (!parsed.success) {
         return "";
     }
@@ -45,7 +45,7 @@ export function parseProjectSearchQuery(value: unknown): string {
 
 // Default invalid page numbers to 1 and cap valid page numbers.
 export function parseProjectPage(value: unknown): number {
-    const parsed = PositiveIntegerSchema.safeParse(value);
+    const parsed = parsePositiveInteger(value);
     if (!parsed.success) {
         return 1;
     }
@@ -57,7 +57,7 @@ export function parseProjectPage(value: unknown): number {
 
 // Default invalid filters to all projects.
 export function parseProjectFilter(value: unknown): ProjectFilter {
-    const parsed = ProjectFilterSchema.safeParse(value);
+    const parsed = parseProjectFilterValue(value);
     if (!parsed.success) {
         return "all";
     }
@@ -67,7 +67,7 @@ export function parseProjectFilter(value: unknown): ProjectFilter {
 
 // Default invalid sort options to recently updated.
 export function parseProjectSort(value: unknown): ProjectSort {
-    const parsed = ProjectSortSchema.safeParse(value);
+    const parsed = parseProjectSortValue(value);
     if (!parsed.success) {
         return "recently_updated";
     }
@@ -77,7 +77,7 @@ export function parseProjectSort(value: unknown): ProjectSort {
 
 // Default invalid order options to descending.
 export function parseProjectOrder(value: unknown): ProjectOrder {
-    const parsed = ProjectOrderSchema.safeParse(value);
+    const parsed = parseProjectOrderValue(value);
     if (!parsed.success) {
         return "desc";
     }
@@ -87,7 +87,7 @@ export function parseProjectOrder(value: unknown): ProjectOrder {
 
 // Return null for an invalid project ID.
 export function parseProjectId(value: string): number | null {
-    const parsed = PositiveIntegerSchema.safeParse(value);
+    const parsed = parsePositiveInteger(value);
     if (!parsed.success) {
         return null;
     }

@@ -23,6 +23,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 Visit `/login` to sign in as the portfolio owner. The dashboard provides create, edit, and delete controls for projects, credentials, and milestones; select a section heading to collapse or expand its list. Signed-in owners can also edit or delete from public cards and sign out from the navigation. Visitors see read-only pages. Server actions and API write endpoints independently verify the owner session.
 
+Dashboard sections start collapsed and show a loading skeleton when expanded while their data is pending. Edit-page headers render independently of their loading forms.
+
 Configure `AUTH_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD_HASH` in `.env.local` and in Vercel's environment settings. `AUTH_SECRET` must be a long random secret; generate one with `npx auth secret` if needed. The password hash must be a bcrypt hash of a strong password (at most 72 UTF-8 bytes). Generate it locally with the following command and enter the password at the prompt, not as a command argument:
 
 ```bash
@@ -31,11 +33,11 @@ node -e "const r=require('readline').createInterface({input:process.stdin,output
 
 The prompt is visible; use a private terminal. Store the hash, not the password. In `.env.local`, escape each `$` in the bcrypt hash as `\$` so Next.js does not expand it as an environment variable; in Vercel's environment UI enter the original hash unchanged. For `next start` locally, set `AUTH_TRUST_HOST=true`; Vercel is detected automatically. Only enable host trust elsewhere when a trusted proxy controls the host headers. Never commit secrets. Changing `OWNER_EMAIL` also invalidates existing owner sessions for authorization. Rate limiting and multi-factor authentication are not provided; use hosting-level protections for a public deployment.
 
-Project pages read through the `/api/projects` routes; server actions write through the models after checking the session. Server-side API reads use `VERCEL_URL` on Vercel and `localhost:3000` (or `PORT`) locally. Set `PROJECT_API_ORIGIN` to the application's reachable origin when using a different host or port.
+Server components read from the database models directly. Owner-only server actions validate and write through those models, then revalidate the affected pages. The models use Neon serverless with `DATABASE_URL` (or `POSTGRES_URL`) configured in the environment. The API routes remain available to HTTP clients and independently authorize writes.
 
 `GET /api/projects` returns all projects (optionally filtered by `type`); adding `page` returns `{ projects, totalPages, currentPage }` and supports `query`, `type`, `sort`, and `order`. `GET /api/projects/{id}` returns one project. Use JSON with `POST /api/projects` or `PUT /api/projects/{id}`, and `DELETE /api/projects/{id}` to remove one. Writes require an owner session cookie.
 
-Project code is grouped in [src/lib/projects](./src/lib/projects). The API routes delegate request handling to the [controller](./src/lib/projects/controllers/projects-controller.ts); the [model](./src/lib/projects/models/projects-models.ts) contains database queries, and the [schema](./src/lib/projects/projects-schemas.ts) defines validation rules.
+The [actions](./src/lib/actions) handle UI mutations, the [controllers](./src/lib/db/controllers) handle HTTP requests, the [models](./src/lib/db/models) contain database queries, and the [schemas](./src/lib/db/models/schemas) contain Zod validation. Interfaces and field types are kept in [interfaces](./src/lib/db/interfaces) and [types](./src/lib/db/types), respectively.
 
 ## Credentials and milestones
 

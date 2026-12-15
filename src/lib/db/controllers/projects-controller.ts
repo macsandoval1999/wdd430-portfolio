@@ -1,6 +1,7 @@
 // Controllers validate API requests, call the project model, and return HTTP responses.
 import { NextRequest, NextResponse } from "next/server";
 import { isOwner } from "@/lib/auth/owner";
+import type { ProjectRouteContext } from "../interfaces/projects-interfaces";
 import {
     deleteProjectById,
     getAllProjects,
@@ -11,12 +12,12 @@ import {
     updateProjectById,
 } from "../models/projects-models";
 import {
-    PositiveIntegerSchema,
-    ProjectFilterSchema,
-    ProjectFormSchema,
-    ProjectOrderSchema,
-    ProjectSortSchema,
-} from "../projects-schemas";
+    parsePositiveInteger,
+    parseProjectFilterValue,
+    parseProjectForm,
+    parseProjectOrderValue,
+    parseProjectSortValue,
+} from "../models/schemas/projects-schemas";
 import {
     isProjectType,
     parseProjectFilter,
@@ -25,7 +26,7 @@ import {
     parseProjectPage,
     parseProjectSearchQuery,
     parseProjectSort,
-} from "../projects-validation";
+} from "../../utils/projects-validation";
 
 // GET /api/projects returns all projects, or paginated results when page is supplied.
 export async function getProjects(request: NextRequest) {
@@ -37,10 +38,10 @@ export async function getProjects(request: NextRequest) {
         const sort = searchParams.get("sort");
         const order = searchParams.get("order");
         if (
-            !PositiveIntegerSchema.safeParse(page).success ||
-            (type !== null && !ProjectFilterSchema.safeParse(type).success) ||
-            (sort !== null && !ProjectSortSchema.safeParse(sort).success) ||
-            (order !== null && !ProjectOrderSchema.safeParse(order).success)
+            !parsePositiveInteger(page).success ||
+            (type !== null && !parseProjectFilterValue(type).success) ||
+            (sort !== null && !parseProjectSortValue(sort).success) ||
+            (order !== null && !parseProjectOrderValue(order).success)
         ) {
             return NextResponse.json(
                 { error: "Invalid project filters or page." },
@@ -110,10 +111,10 @@ export async function createProject(request: NextRequest) {
         return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
     }
 
-    const parsed = ProjectFormSchema.safeParse(body);
+    const parsed = parseProjectForm(body);
     if (!parsed.success) {
         return NextResponse.json(
-            { errors: parsed.error.issues.map((issue) => issue.message) },
+            { errors: parsed.errors },
             { status: 400 }
         );
     }
@@ -133,7 +134,7 @@ export async function createProject(request: NextRequest) {
 // GET /api/projects/[id] returns one project.
 export async function getProject(
     _request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    { params }: ProjectRouteContext
 ) {
     const id = parseProjectId((await params).id);
 
@@ -165,7 +166,7 @@ export async function getProject(
 // PUT /api/projects/[id] validates and updates an existing project.
 export async function updateProject(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    { params }: ProjectRouteContext
 ) {
     if (!(await isOwner())) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -199,10 +200,10 @@ export async function updateProject(
         return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
     }
 
-    const parsed = ProjectFormSchema.safeParse(body);
+    const parsed = parseProjectForm(body);
     if (!parsed.success) {
         return NextResponse.json(
-            { errors: parsed.error.issues.map((issue) => issue.message) },
+            { errors: parsed.errors },
             { status: 400 }
         );
     }
@@ -228,7 +229,7 @@ export async function updateProject(
 // DELETE /api/projects/[id] removes an existing project.
 export async function deleteProject(
     _request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    { params }: ProjectRouteContext
 ) {
     if (!(await isOwner())) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

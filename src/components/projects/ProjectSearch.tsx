@@ -18,21 +18,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 // Debouncing waits until the user pauses typing before updating the URL.
 import { useDebouncedCallback } from "use-debounce";
 // These types describe the valid project filter, sort, and order values.
+import type { ProjectSearchProps } from "@/src/lib/db/interfaces/projects-interfaces";
 import type {
-    ProjectFilter,
-    ProjectOrder,
     ProjectSort,
-} from "@/src/lib/projects/projects-types";
-
-/****** INTERFACE ******/
-// The props contain the current search and browse values and control whether the browse filters are shown.
-interface ProjectSearchProps {
-    query: string;
-    projectType: ProjectFilter;
-    sort: ProjectSort;
-    order: ProjectOrder;
-    showBrowseFilters?: boolean;
-}
+} from "@/src/lib/db/types/projects-types";
 
 // Shared styling for the search input and browse selects.
 const fieldClassName =

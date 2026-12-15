@@ -16,17 +16,7 @@ import { useActionState, useState } from "react";
 // Link is used to navigate back to the projects list.
 import Link from "next/link";
 // Project and ProjectFormState provide the project data and form state types so the form props and submission state are type-safe.
-import type { Project, ProjectFormState, ProjectFormInput } from "@/src/lib/projects/projects-types";
-
-/****** INTERFACES *******/
-// ProjectFormProps defines the server action and optional project data required by the form.
-interface ProjectFormProps {
-    action: (
-        state: ProjectFormState,
-        formData: FormData
-    ) => Promise<ProjectFormState>;
-    project?: Project;
-}
+import type { ProjectFormInput, ProjectFormProps } from "@/src/lib/db/interfaces/projects-interfaces";
 
 /****** CONSTANTS ******/
 // Shared class names keep the form fields and labels styled consistently.
@@ -82,12 +72,42 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
 
         return {
             "aria-invalid": true,
-            "aria-describedby": errors.map((_, index) => `${field}-error-${index}`).join(" "),
+            "aria-describedby": errors
+                .map((_, index) => `${field}-error-${index}`)
+                .join(" "),
         };
     }
 
+    function getFieldClassName(field: keyof ProjectFormInput) {
+        const errors = state.fieldErrors?.[field];
+        if (errors && errors.length > 0) {
+            return `${fieldClassName} border-accent`;
+        }
+        return fieldClassName;
+    }
+
+    function renderFieldErrors(field: keyof ProjectFormInput) {
+        const errors = state.fieldErrors?.[field];
+        if (!errors || errors.length === 0) return null;
+
+        return (
+            <span className="mt-2 block font-mono text-sm font-normal text-accent-bright">
+                {errors.map((error, index) => (
+                    <span
+                        id={`${field}-error-${index}`}
+                        className="block"
+                        key={`${field}-${index}`}
+                    >
+                        {error}
+                    </span>
+                ))}
+            </span>
+        );
+    }
+
     const fieldErrors = Object.entries(state.fieldErrors ?? {});
-    const hasErrors = state.errors.length > 0 ||
+    const hasErrors =
+        state.errors.length > 0 ||
         fieldErrors.some(([, errors]) => errors && errors.length > 0);
 
     // We then define the submit button label
@@ -102,6 +122,7 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
         // The form submits through formAction and displays validation errors when present.
         <form
             action={formAction}
+            noValidate
             className="max-w-3xl space-y-5 border-2 border-border bg-surface p-[clamp(1.5rem,4vw,2.5rem)] shadow-[4px_4px_0_#090609]"
         >
             {/* Keep the live region mounted so screen readers announce new errors politely. */}
@@ -117,7 +138,10 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                             ))}
                             {fieldErrors.flatMap(([field, errors]) =>
                                 (errors ?? []).map((error, index) => (
-                                    <li id={`${field}-error-${index}`} key={`${field}-${index}`}>
+                                    <li
+                                        id={`${field}-error-${index}`}
+                                        key={`${field}-${index}`}
+                                    >
                                         {fieldLabels[field] ?? field}: {error}
                                     </li>
                                 ))
@@ -127,10 +151,11 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                 )}
             </div>
             <label className={labelClassName} htmlFor="title">
-                Title
+                Title <span className="text-accent-bright">*</span>
                 <input
                     id="title"
                     name="title"
+                    placeholder="e.g. Portfolio website"
                     {...getFieldErrorProps("title")}
                     required
                     minLength={2}
@@ -139,14 +164,16 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("title", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("title")}
                 />
+                {renderFieldErrors("title")}
             </label>
             <label className={labelClassName} htmlFor="description">
-                Description
+                Description <span className="text-accent-bright">*</span>
                 <textarea
                     id="description"
                     name="description"
+                    placeholder="Describe the project and what it does"
                     {...getFieldErrorProps("description")}
                     required
                     minLength={10}
@@ -156,11 +183,12 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("description", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("description")}
                 />
+                {renderFieldErrors("description")}
             </label>
             <label className={labelClassName} htmlFor="type">
-                Project type
+                Project type <span className="text-accent-bright">*</span>
                 <select
                     id="type"
                     name="type"
@@ -169,17 +197,19 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("type", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("type")}
                 >
                     <option value="school">School</option>
                     <option value="opensource">Open source</option>
                 </select>
+                {renderFieldErrors("type")}
             </label>
             <label className={labelClassName} htmlFor="technologies">
-                Technologies (comma-separated)
+                Technologies (comma-separated) <span className="text-accent-bright">*</span>
                 <input
                     id="technologies"
                     name="technologies"
+                    placeholder="e.g. React, TypeScript, PostgreSQL"
                     {...getFieldErrorProps("technologies")}
                     required
                     minLength={2}
@@ -188,14 +218,16 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("technologies", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("technologies")}
                 />
+                {renderFieldErrors("technologies")}
             </label>
             <label className={labelClassName} htmlFor="website">
                 Website URL (optional)
                 <input
                     id="website"
                     name="website"
+                    placeholder="https://example.com"
                     {...getFieldErrorProps("website")}
                     type="url"
                     maxLength={500}
@@ -203,14 +235,16 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("website", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("website")}
                 />
+                {renderFieldErrors("website")}
             </label>
             <label className={labelClassName} htmlFor="repository">
                 Repository URL (optional)
                 <input
                     id="repository"
                     name="repository"
+                    placeholder="https://github.com/username/repository"
                     {...getFieldErrorProps("repository")}
                     type="url"
                     maxLength={500}
@@ -218,25 +252,28 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("repository", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("repository")}
                 />
+                {renderFieldErrors("repository")}
             </label>
             <label className={labelClassName} htmlFor="course">
                 Course (optional)
                 <input
                     id="course"
                     name="course"
+                    placeholder="e.g. WDD 430"
                     {...getFieldErrorProps("course")}
                     maxLength={255}
                     value={values.course}
                     onChange={(event) =>
                         updateField("course", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("course")}
                 />
+                {renderFieldErrors("course")}
             </label>
             <label className={labelClassName} htmlFor="lastUpdated">
-                Last updated (MM/DD/YYYY)
+                Last updated (MM/DD/YYYY) <span className="text-accent-bright">*</span>
                 <input
                     id="lastUpdated"
                     name="lastUpdated"
@@ -249,8 +286,9 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     onChange={(event) =>
                         updateField("lastUpdated", event.target.value)
                     }
-                    className={fieldClassName}
+                    className={getFieldClassName("lastUpdated")}
                 />
+                {renderFieldErrors("lastUpdated")}
             </label>
             <div className="flex flex-wrap items-center gap-5 pt-2">
                 <button

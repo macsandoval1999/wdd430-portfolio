@@ -1,28 +1,14 @@
-/**
+﻿/**
  * Backend functions for handling project data.
  * This includes fetching, filtering, and paginating projects from the database. The functions here interact with the database using SQL queries
  */
 
 /****** IMPORTS ******/
 // We import Project-related types so that TypeScript can enforce type safety for project data.
-import type {
-    Project,
-    ProjectFilter,
-    ProjectFormInput,
-    ProjectOrder,
-    ProjectSort,
-    ProjectType,
-} from "../projects-types";
-// We import the SQL client from Vercel Postgres to interact with the database.
-import { sql } from "@vercel/postgres";
-
-/****** INTERFACES ******/
-// Interface for search options when querying projects. Includes optional type, sort, and order fields. We define the interface to structure the search options consistently.
-interface ProjectSearchOptions {
-    type?: ProjectFilter;
-    sort?: ProjectSort;
-    order?: ProjectOrder;
-}
+import type { ProjectFilter, ProjectType } from "../types/projects-types";
+import type { Project, ProjectFormInput, ProjectSearchOptions } from "../interfaces/projects-interfaces";
+// Use the shared Neon client to interact with the database.
+import { getDatabase } from "../client";
 
 /****** CONSTANTS ******/
 // Number of projects to display per page in paginated queries. This helps control the amount of data fetched and displayed at once.
@@ -51,12 +37,13 @@ export async function getFilteredProjects(
         order = "desc",
     }: ProjectSearchOptions = {}
 ): Promise<Project[]> {
+    const sql = getDatabase();
     const offset = (currentPage - 1) * PROJECTS_PER_PAGE;
     const { searchPattern, type: projectType } = buildProjectFilter(
         query,
         type
     );
-    const { rows } = await sql<Project>`
+    const rows = await sql`
         SELECT id, title, description, type, technologies, website, repository, course,
             to_char(last_updated, 'MM/DD/YYYY') AS last_updated
         FROM projects
@@ -75,7 +62,7 @@ export async function getFilteredProjects(
             CASE WHEN ${sort} = 'recently_updated' AND ${order} = 'desc' THEN last_updated END DESC,
             id ASC
         LIMIT ${PROJECTS_PER_PAGE} OFFSET ${offset}`;
-    return rows;
+    return rows as Project[];
 }
 
 // Function to get the total number of pages for paginated project queries based on search query and type. Returns the total number of pages.
@@ -83,11 +70,12 @@ export async function getProjectsPageCount(
     query: string,
     type: ProjectFilter = "all"
 ): Promise<number> {
+    const sql = getDatabase();
     const { searchPattern, type: projectType } = buildProjectFilter(
         query,
         type
     );
-    const { rows } = await sql<{ count: string }>`
+    const rows = await sql`
         SELECT COUNT(*) AS count
         FROM projects
         WHERE (${projectType} = 'all' OR type = ${projectType})
@@ -116,31 +104,33 @@ export async function getProjectsPageCount(
 export async function getAllProjects(
     type?: ProjectType | null
 ): Promise<Project[]> {
+    const sql = getDatabase();
     if (!type) {
-        const { rows } = await sql<Project>`
+        const rows = await sql`
             SELECT id, title, description, type, technologies, website, repository, course,
                 to_char(last_updated, 'MM/DD/YYYY') AS last_updated
             FROM projects
             ORDER BY projects.last_updated DESC, id`;
-        return rows;
+        return rows as Project[];
     }
-    const { rows } = await sql<Project>`
+    const rows = await sql`
         SELECT id, title, description, type, technologies, website, repository, course,
             to_char(last_updated, 'MM/DD/YYYY') AS last_updated
         FROM projects WHERE type = ${type}
         ORDER BY projects.last_updated DESC, id`;
-    return rows;
+    return rows as Project[];
 }
 
 // GET by ID: get one project by its ID
 export async function getProjectById(id: number): Promise<Project | null> {
-    const { rows } = await sql<Project>`
+    const sql = getDatabase();
+    const rows = await sql`
         SELECT id, title, description, type, technologies, website, repository, course,
             to_char(last_updated, 'MM/DD/YYYY') AS last_updated
         FROM projects WHERE id = ${id}`;
     let project: Project | null = null;
     if (rows.length > 0) {
-        project = rows[0];
+        project = rows[0] as Project;
     }
 
     return project;
@@ -149,6 +139,7 @@ export async function getProjectById(id: number): Promise<Project | null> {
 // Function to insert a new project into the database. Accepts a ProjectFormInput object and returns void.
 // It processes the technologies field as a comma-separated string and converts it into a JSON array for storage.
 export async function insertProject(project: ProjectFormInput): Promise<void> {
+    const sql = getDatabase();
     const technologies = project.technologies
         .split(",")
         .map((item) => item.trim())
@@ -170,12 +161,13 @@ export async function updateProjectById(
     id: number,
     project: ProjectFormInput
 ): Promise<boolean> {
+    const sql = getDatabase();
     const technologies = project.technologies
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean);
     const technologiesJson = JSON.stringify(technologies);
-    const result = await sql`
+    const rows = await sql`
         UPDATE projects SET
             title = ${project.title}, description = ${project.description},
             type = ${project.type},
@@ -184,12 +176,16 @@ export async function updateProjectById(
             repository = NULLIF(${project.repository}, ''),
             course = NULLIF(${project.course}, ''),
             last_updated = to_date(${project.lastUpdated}, 'MM/DD/YYYY')
-        WHERE id = ${id}`;
-    return result.rowCount === 1;
+        WHERE id = ${id} RETURNING id`;
+    return rows.length === 1;
 }
 
 // Function to delete a project by its ID. Returns a boolean indicating whether the deletion was successful.
 export async function deleteProjectById(id: number): Promise<boolean> {
-    const result = await sql`DELETE FROM projects WHERE id = ${id}`;
-    return result.rowCount === 1;
+    const sql = getDatabase();
+    const rows = await sql`DELETE FROM projects WHERE id = ${id} RETURNING id`;
+    return rows.length === 1;
 }
+
+
+

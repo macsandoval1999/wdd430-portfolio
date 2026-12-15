@@ -2,13 +2,15 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { saveAbout } from "@/lib/about/about-actions";
-import type { Credential, Milestone } from "@/lib/about/about-types";
+import { saveAbout } from "@/src/lib/actions/about-actions";
+import type { AboutFormField } from "@/src/lib/db/types/about-types";
+import type { AboutFormProps, Credential, Milestone } from "@/src/lib/db/interfaces/about-interfaces";
 
-const field = "mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
+const fieldClassName =
+    "mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
 const label = "block font-mono text-sm font-bold text-foreground";
 
-export default function AboutForm({ kind, item }: { kind: "credential" | "milestone"; item?: Credential | Milestone }) {
+export default function AboutForm({ kind, item }: AboutFormProps) {
     let itemId: string | null = null;
     if (item) itemId = String(item.id);
     const action = saveAbout.bind(null, kind, itemId);
@@ -18,32 +20,250 @@ export default function AboutForm({ kind, item }: { kind: "credential" | "milest
     if (item && "completed" in item) credential = item;
     if (item && "milestoneType" in item) milestone = item;
 
+    function getFieldErrorProps(field: AboutFormField) {
+        const errors = state.fieldErrors?.[field];
+        if (!errors || errors.length === 0) return {};
+        return {
+            "aria-invalid": true,
+            "aria-describedby": errors
+                .map((_, index) => `${field}-error-${index}`)
+                .join(" "),
+        };
+    }
+
+    function getFieldClassName(field: AboutFormField) {
+        const errors = state.fieldErrors?.[field];
+        if (errors && errors.length > 0)
+            return `${fieldClassName} border-accent`;
+        return fieldClassName;
+    }
+
+    function renderFieldErrors(field: AboutFormField) {
+        const errors = state.fieldErrors?.[field];
+        if (!errors || errors.length === 0) return null;
+        return (
+            <span className="mt-2 block font-mono text-sm font-normal text-accent-bright">
+                {errors.map((error, index) => (
+                    <span
+                        id={`${field}-error-${index}`}
+                        className="block"
+                        key={`${field}-${index}`}
+                    >
+                        {error}
+                    </span>
+                ))}
+            </span>
+        );
+    }
+
     return (
-        <form action={formAction} className="max-w-3xl space-y-5 border-2 border-border bg-surface p-[clamp(1.5rem,4vw,2.5rem)] shadow-[4px_4px_0_#090609]">
-            {state.errors.length > 0 && <div role="alert" className="border-2 border-accent p-4"><ul>{state.errors.map((error, index) => <li key={`${index}-${error}`}>{error}</li>)}</ul></div>}
-            {kind === "credential" && <>
-                <label className={label}>Name<input className={field} name="name" defaultValue={credential?.name} required /></label>
-                <label className={label}>Type<select className={field} name="type" defaultValue={credential?.type ?? "certificate"}><option value="certificate">Certificate</option><option value="degree">Degree</option></select></label>
-                <label className={label}><input type="checkbox" name="completed" defaultChecked={credential?.completed} /> Completed</label>
-                <label className={label}>Completion date (MM/DD/YYYY)<input className={field} name="completedDate" defaultValue={credential?.completedDate ?? ""} /></label>
-                <label className={label}>Expected date (MM/YYYY)<input className={field} name="expectedDate" defaultValue={credential?.expectedDate ?? ""} /></label>
-            </>}
-            {kind === "milestone" && <>
-                <label className={label}>Title<input className={field} name="title" defaultValue={milestone?.title} required /></label>
-                <label className={label}>Type<select className={field} name="milestoneType" defaultValue={milestone?.milestoneType ?? "course"}><option value="course">Course</option><option value="certification">Certification</option><option value="degree">Degree</option></select></label>
-                <label className={label}>Course name<input className={field} name="courseName" defaultValue={milestone?.courseName ?? ""} /></label>
-                <label className={label}>Certification name<input className={field} name="certificationName" defaultValue={milestone?.certificationName ?? ""} /></label>
-                <label className={label}>Description<textarea className={field} name="description" defaultValue={milestone?.description} required /></label>
-                <label className={label}>Key words (comma-separated)<input className={field} name="keyWords" defaultValue={milestone?.keyWords.join(", ")} /></label>
-                <label className={label}>Project link<input className={field} name="projectLink" defaultValue={milestone?.projectLink ?? ""} /></label>
-                <label className={label}>Completion date (MM-DD-YYYY)<input className={field} name="completionDate" defaultValue={milestone?.completionDate} required /></label>
-            </>}
-            <label className={label}>Milestone anchor (optional)<input className={field} name="milestoneId" defaultValue={item?.milestoneId ?? ""} /></label>
+        <form
+            action={formAction}
+            noValidate
+            className="max-w-3xl space-y-5 border-2 border-border bg-surface p-[clamp(1.5rem,4vw,2.5rem)] shadow-[4px_4px_0_#090609]"
+        >
+            {(state.errors.length > 0 || state.fieldErrors) && (
+                <div
+                    role="alert"
+                    className="border-2 border-accent bg-surface-raised p-4"
+                >
+                    <p className="mt-0 font-bold">
+                        Please correct the highlighted fields.
+                    </p>
+                    {state.errors.length > 0 && (
+                        <ul>
+                            {state.errors.map((error, index) => (
+                                <li key={`${index}-${error}`}>{error}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
+            {kind === "credential" && (
+                <>
+                    <label className={label}>
+                        Name <span className="text-accent-bright">*</span>
+                        <input
+                            {...getFieldErrorProps("name")}
+                            className={getFieldClassName("name")}
+                            name="name"
+                            placeholder="e.g. Web Development Certificate"
+                            defaultValue={credential?.name}
+                            required
+                        />
+                        {renderFieldErrors("name")}
+                    </label>
+                    <label className={label}>
+                        Type <span className="text-accent-bright">*</span>
+                        <select
+                            {...getFieldErrorProps("type")}
+                            className={getFieldClassName("type")}
+                            name="type"
+                            defaultValue={credential?.type ?? "certificate"}
+                        >
+                            <option value="certificate">Certificate</option>
+                            <option value="degree">Degree</option>
+                        </select>
+                        {renderFieldErrors("type")}
+                    </label>
+                    <label className={label}>
+                        <input
+                            {...getFieldErrorProps("completed")}
+                            type="checkbox"
+                            name="completed"
+                            defaultChecked={credential?.completed}
+                        />{" "}
+                        Completed
+                        {renderFieldErrors("completed")}
+                    </label>
+                    <label className={label}>
+                        Completion date (MM/DD/YYYY) <span className="text-accent-bright">*</span> (if completed)
+                        <input
+                            {...getFieldErrorProps("completedDate")}
+                            className={getFieldClassName("completedDate")}
+                            name="completedDate"
+                            placeholder="MM/DD/YYYY"
+                            defaultValue={credential?.completedDate ?? ""}
+                        />
+                        {renderFieldErrors("completedDate")}
+                    </label>
+                    <label className={label}>
+                        Expected date (MM/YYYY)
+                        <input
+                            {...getFieldErrorProps("expectedDate")}
+                            className={getFieldClassName("expectedDate")}
+                            name="expectedDate"
+                            placeholder="MM/YYYY"
+                            defaultValue={credential?.expectedDate ?? ""}
+                        />
+                        {renderFieldErrors("expectedDate")}
+                    </label>
+                </>
+            )}
+            {kind === "milestone" && (
+                <>
+                    <label className={label}>
+                        Title <span className="text-accent-bright">*</span>
+                        <input
+                            {...getFieldErrorProps("title")}
+                            className={getFieldClassName("title")}
+                            name="title"
+                            placeholder="e.g. Completed full-stack development"
+                            defaultValue={milestone?.title}
+                            required
+                        />
+                        {renderFieldErrors("title")}
+                    </label>
+                    <label className={label}>
+                        Type <span className="text-accent-bright">*</span>
+                        <select
+                            {...getFieldErrorProps("milestoneType")}
+                            className={getFieldClassName("milestoneType")}
+                            name="milestoneType"
+                            defaultValue={milestone?.milestoneType ?? "course"}
+                        >
+                            <option value="course">Course</option>
+                            <option value="certification">Certification</option>
+                            <option value="degree">Degree</option>
+                        </select>
+                        {renderFieldErrors("milestoneType")}
+                    </label>
+                    <label className={label}>
+                        Course name
+                        <input
+                            {...getFieldErrorProps("courseName")}
+                            className={getFieldClassName("courseName")}
+                            name="courseName"
+                            placeholder="e.g. Full-Stack Development"
+                            defaultValue={milestone?.courseName ?? ""}
+                        />
+                        {renderFieldErrors("courseName")}
+                    </label>
+                    <label className={label}>
+                        Certification name
+                        <input
+                            {...getFieldErrorProps("certificationName")}
+                            className={getFieldClassName("certificationName")}
+                            name="certificationName"
+                            placeholder="e.g. Web Development Certificate"
+                            defaultValue={milestone?.certificationName ?? ""}
+                        />
+                        {renderFieldErrors("certificationName")}
+                    </label>
+                    <label className={label}>
+                        Description <span className="text-accent-bright">*</span>
+                        <textarea
+                            {...getFieldErrorProps("description")}
+                            className={getFieldClassName("description")}
+                            name="description"
+                            placeholder="Describe what you learned or accomplished"
+                            defaultValue={milestone?.description}
+                            required
+                        />
+                        {renderFieldErrors("description")}
+                    </label>
+                    <label className={label}>
+                        Key words (comma-separated)
+                        <input
+                            {...getFieldErrorProps("keyWords")}
+                            className={getFieldClassName("keyWords")}
+                            name="keyWords"
+                            placeholder="e.g. React, databases, APIs"
+                            defaultValue={milestone?.keyWords.join(", ")}
+                        />
+                        {renderFieldErrors("keyWords")}
+                    </label>
+                    <label className={label}>
+                        Project link
+                        <input
+                            {...getFieldErrorProps("projectLink")}
+                            className={getFieldClassName("projectLink")}
+                            name="projectLink"
+                            placeholder="e.g. /projects or https://example.com"
+                            defaultValue={milestone?.projectLink ?? ""}
+                        />
+                        {renderFieldErrors("projectLink")}
+                    </label>
+                    <label className={label}>
+                        Completion date (MM-DD-YYYY) <span className="text-accent-bright">*</span>
+                        <input
+                            {...getFieldErrorProps("completionDate")}
+                            className={getFieldClassName("completionDate")}
+                            name="completionDate"
+                            placeholder="MM-DD-YYYY"
+                            defaultValue={milestone?.completionDate}
+                            required
+                        />
+                        {renderFieldErrors("completionDate")}
+                    </label>
+                </>
+            )}
+            <label className={label}>
+                Milestone anchor (optional)
+                <input
+                    {...getFieldErrorProps("milestoneId")}
+                    className={getFieldClassName("milestoneId")}
+                    name="milestoneId"
+                    placeholder="e.g. web-development-certificate"
+                    defaultValue={item?.milestoneId ?? ""}
+                />
+                {renderFieldErrors("milestoneId")}
+            </label>
             <div className="flex items-center gap-5">
-                <button disabled={pending} className="border-2 border-accent bg-accent px-4 py-2 font-mono font-bold text-[#fff7f2] disabled:opacity-60" type="submit">
-                    {pending && "Saving..."}{!pending && "Save"}
+                <button
+                    disabled={pending}
+                    className="border-2 border-accent bg-accent px-4 py-2 font-mono font-bold text-[#fff7f2] disabled:opacity-60"
+                    type="submit"
+                >
+                    {pending && "Saving..."}
+                    {!pending && "Save"}
                 </button>
-                <Link href="/dashboard" className="text-accent-bright underline">Cancel</Link>
+                <Link
+                    href="/dashboard"
+                    className="text-accent-bright underline"
+                >
+                    Cancel
+                </Link>
             </div>
         </form>
     );

@@ -1,6 +1,6 @@
 "use server";
 
-import { signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@/src/lib/auth/auth";
 import { AuthError } from "next-auth";
 
 export async function authenticate(

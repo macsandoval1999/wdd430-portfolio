@@ -11,16 +11,14 @@
 import Link from "next/link";
 // useEffect logs the error when the boundary receives it.
 import { useEffect } from "react";
+import type { ErrorBoundaryProps } from "@/src/lib/db/interfaces/component-interfaces";
 
 /***** The ProjectError component *****/
 // Next.js supplies the thrown value and a retry function that re-fetches and re-renders the failed content.
 export default function ProjectError({
     error,
     retry,
-}: {
-    error: unknown;
-    retry: () => void;
-}) {
+}: ErrorBoundaryProps) {
     useEffect(() => {
         console.error("An unexpected project error occurred:", error);
     }, [error]);

@@ -8,16 +8,14 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import type { ErrorBoundaryProps } from "@/src/lib/db/interfaces/component-interfaces";
 
 /***** The AppError component *****/
 // Next.js supplies the thrown value and a retry function for the failed content.
 export default function AppError({
     error,
     retry,
-}: {
-    error: unknown;
-    retry: () => void;
-}) {
+}: ErrorBoundaryProps) {
     useEffect(() => {
         console.error("An unexpected application error occurred:", error);
     }, [error]);

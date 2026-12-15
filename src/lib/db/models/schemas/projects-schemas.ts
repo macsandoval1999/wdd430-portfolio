@@ -2,7 +2,8 @@
 // z is a schema validation library used to define and validate the structure of project-related data.
 import { z } from "zod";
 // Project types keep the constants, form schema, and validation errors type-safe.
-import type { ProjectFormInput, ProjectFormState, ProjectOrder, ProjectSort, ProjectType } from "./projects-types";
+import type { ProjectOrder, ProjectSort, ProjectType } from "../../types/projects-types";
+import type { ProjectFormInput, ProjectFormState } from "../../interfaces/projects-interfaces";
 
 
 
@@ -128,4 +129,46 @@ export function formatProjectFormErrors(
 ): ProjectFormState {
     const { formErrors, fieldErrors } = z.flattenError(error);
     return { errors: formErrors, fieldErrors };
+}
+
+export function parseProjectForm(value: unknown) {
+    const result = ProjectFormSchema.safeParse(value);
+    if (!result.success) {
+        return {
+            success: false as const,
+            formState: formatProjectFormErrors(result.error),
+            errors: result.error.issues.map((issue) => issue.message),
+        };
+    }
+    return { success: true as const, data: result.data };
+}
+
+export function parseProjectTypeValue(value: unknown) {
+    return parseValue(ProjectTypeSchema, value);
+}
+
+export function parseProjectFilterValue(value: unknown) {
+    return parseValue(ProjectFilterSchema, value);
+}
+
+export function parseProjectSortValue(value: unknown) {
+    return parseValue(ProjectSortSchema, value);
+}
+
+export function parseProjectOrderValue(value: unknown) {
+    return parseValue(ProjectOrderSchema, value);
+}
+
+export function parseProjectSearchValue(value: unknown) {
+    return parseValue(ProjectSearchQuerySchema, value);
+}
+
+export function parsePositiveInteger(value: unknown) {
+    return parseValue(PositiveIntegerSchema, value);
+}
+
+function parseValue<T>(schema: z.ZodType<T>, value: unknown) {
+    const result = schema.safeParse(value);
+    if (!result.success) return { success: false as const };
+    return { success: true as const, data: result.data };
 }
