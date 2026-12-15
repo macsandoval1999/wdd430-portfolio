@@ -6,6 +6,7 @@
 /****** IMPORTS ******/
 // link allows us to navigate between pages in a Next.js application without a full page reload
 import Link from "next/link";
+import Image from "next/image";
 // suspense allows us to display a fallback UI while waiting for a component to load asynchronously
 // useEffect allows us to perform side effects in a functional component
 // useState allows us to add state to a functional component
@@ -78,9 +79,17 @@ export default function Header({ ownerNavigation }: OwnerNavigationProps) {
             <div className="mx-auto flex min-h-20 w-[calc(100%-2rem)] max-w-6xl items-center justify-between gap-4 max-[640px]:min-h-[4.5rem] max-[640px]:py-3">
                 <Link
                     href="/"
-                    className="text-[1.35rem] font-bold tracking-[0.025em] text-foreground no-underline transition-colors duration-150 hover:text-accent-bright focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
+                    className="group flex items-center gap-3 whitespace-nowrap text-foreground no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
                 >
-                    Marco Sandoval
+                    <Image src="/images/monogram.svg" alt="" width={44} height={44} className="shrink-0" priority />
+                    <span className="flex flex-col gap-1">
+                        <span className="text-[1.2rem] font-bold leading-none tracking-[0.015em] transition-colors group-hover:text-accent-bright max-[400px]:text-base">
+                            Marco <span className="font-normal italic text-accent-bright">Sandoval</span>
+                        </span>
+                        <span aria-hidden="true" className="font-mono text-[0.6rem] leading-none tracking-[0.18em] text-muted uppercase">
+                            Developer <span className="text-accent">/</span> Portfolio
+                        </span>
+                    </span>
                 </Link>
                 <Suspense fallback={<span className="font-mono text-sm text-muted">Loading navigation...</span>}>
                     <NavLinks ownerNavigation={ownerNavigation} />
