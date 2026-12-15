@@ -99,6 +99,16 @@ export const MilestoneSchema = z.object({
         ),
 });
 
+const MilestoneFormSchema = MilestoneSchema.extend({
+    completionDate: z
+        .string()
+        .refine(
+            (value) => validDate(value, "/"),
+            "Use a valid MM/DD/YYYY date."
+        )
+        .transform((value) => value.replace(/\//g, "-")),
+});
+
 export function formatAboutErrors(error: z.ZodError): AboutFormState {
     const fieldErrors: AboutFormState["fieldErrors"] = {};
     const errors: string[] = [];
@@ -131,6 +141,18 @@ export function parseCredential(value: unknown) {
 
 export function parseMilestone(value: unknown) {
     const result = MilestoneSchema.safeParse(value);
+    if (!result.success) {
+        return {
+            success: false as const,
+            formState: formatAboutErrors(result.error),
+            errors: result.error.issues.map((issue) => issue.message),
+        };
+    }
+    return { success: true as const, data: result.data };
+}
+
+export function parseMilestoneForm(value: unknown) {
+    const result = MilestoneFormSchema.safeParse(value);
     if (!result.success) {
         return {
             success: false as const,

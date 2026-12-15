@@ -186,3 +186,30 @@ test("about action validates input and writes credentials through the Neon model
     assert.ok(queries[0].values.includes("02/29/2024"));
     assert.equal(queries[1].values[0], 3);
 });
+
+test("milestone forms validate slash dates without changing the model or API format", async () => {
+    const schemas = load("../src/lib/db/models/schemas/about-schemas.ts");
+    const writes = [];
+    const redirect = new Error("redirect");
+    const actions = load("../src/lib/actions/about-actions.ts", {
+        "next/cache": { revalidatePath: () => {} },
+        "next/navigation": { redirect: () => { throw redirect; } },
+        "@/lib/auth/owner": { requireOwner: async () => {} },
+        "../db/models/schemas/about-schemas": schemas,
+        "../utils/about-validation": { parseId: (value) => Number(value) || null },
+        "../db/models/credentials-model": {},
+        "../db/models/milestones-model": { insertMilestone: async (value) => writes.push(value) },
+    });
+    const form = new FormData();
+    form.set("title", "Course");
+    form.set("description", "Description");
+    form.set("milestoneType", "course");
+    form.set("completionDate", "02/30/2024");
+    const invalid = await actions.saveAbout("milestone", null, { errors: [] }, form);
+    assert.match(invalid.fieldErrors.completionDate[0], /MM\/DD\/YYYY/);
+    assert.equal(writes.length, 0);
+    form.set("completionDate", "02/29/2024");
+    await assert.rejects(actions.saveAbout("milestone", null, { errors: [] }, form), (error) => error === redirect);
+    assert.equal(writes[0].completionDate, "02-29-2024");
+    assert.equal(schemas.MilestoneSchema.safeParse({ ...milestone, completionDate: "02-29-2024" }).success, true);
+});

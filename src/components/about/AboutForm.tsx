@@ -5,6 +5,7 @@ import Link from "next/link";
 import { saveAbout } from "@/src/lib/actions/about-actions";
 import type { AboutFormField } from "@/src/lib/db/types/about-types";
 import type { AboutFormProps, Credential, Milestone } from "@/src/lib/db/interfaces/about-interfaces";
+import { formatDateInput, handleDateKeyDown } from "@/src/lib/utils/date-input";
 
 const fieldClassName =
     "mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
@@ -122,8 +123,11 @@ export default function AboutForm({ kind, item }: AboutFormProps) {
                             {...getFieldErrorProps("completedDate")}
                             className={getFieldClassName("completedDate")}
                             name="completedDate"
+                            inputMode="numeric"
                             placeholder="MM/DD/YYYY"
                             defaultValue={credential?.completedDate ?? ""}
+                            onChange={(event) => formatDateInput(event.currentTarget)}
+                            onKeyDown={(event) => handleDateKeyDown(event)}
                         />
                         {renderFieldErrors("completedDate")}
                     </label>
@@ -133,8 +137,11 @@ export default function AboutForm({ kind, item }: AboutFormProps) {
                             {...getFieldErrorProps("expectedDate")}
                             className={getFieldClassName("expectedDate")}
                             name="expectedDate"
+                            inputMode="numeric"
                             placeholder="MM/YYYY"
                             defaultValue={credential?.expectedDate ?? ""}
+                            onChange={(event) => formatDateInput(event.currentTarget, true)}
+                            onKeyDown={(event) => handleDateKeyDown(event, true)}
                         />
                         {renderFieldErrors("expectedDate")}
                     </label>
@@ -225,13 +232,16 @@ export default function AboutForm({ kind, item }: AboutFormProps) {
                         {renderFieldErrors("projectLink")}
                     </label>
                     <label className={label}>
-                        Completion date (MM-DD-YYYY) <span className="text-accent-bright">*</span>
+                        Completion date (MM/DD/YYYY) <span className="text-accent-bright">*</span>
                         <input
                             {...getFieldErrorProps("completionDate")}
                             className={getFieldClassName("completionDate")}
                             name="completionDate"
-                            placeholder="MM-DD-YYYY"
-                            defaultValue={milestone?.completionDate}
+                            inputMode="numeric"
+                            placeholder="MM/DD/YYYY"
+                            defaultValue={milestone?.completionDate.replace(/-/g, "/")}
+                            onChange={(event) => formatDateInput(event.currentTarget)}
+                            onKeyDown={(event) => handleDateKeyDown(event)}
                             required
                         />
                         {renderFieldErrors("completionDate")}

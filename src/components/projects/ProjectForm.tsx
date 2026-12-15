@@ -17,6 +17,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 // Project and ProjectFormState provide the project data and form state types so the form props and submission state are type-safe.
 import type { ProjectFormInput, ProjectFormProps } from "@/src/lib/db/interfaces/projects-interfaces";
+import { formatDateInput, handleDateKeyDown } from "@/src/lib/utils/date-input";
 
 /****** CONSTANTS ******/
 // Shared class names keep the form fields and labels styled consistently.
@@ -279,13 +280,18 @@ export default function ProjectForm({ action, project }: ProjectFormProps) {
                     name="lastUpdated"
                     {...getFieldErrorProps("lastUpdated")}
                     required
-                    maxLength={10}
+                    inputMode="numeric"
                     pattern="(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/[0-9]{4}"
                     placeholder="MM/DD/YYYY"
                     value={values.lastUpdated}
-                    onChange={(event) =>
-                        updateField("lastUpdated", event.target.value)
-                    }
+                    onChange={(event) => {
+                        updateField("lastUpdated", formatDateInput(event.currentTarget));
+                    }}
+                    onKeyDown={(event) => {
+                        if (handleDateKeyDown(event)) {
+                            updateField("lastUpdated", event.currentTarget.value);
+                        }
+                    }}
                     className={getFieldClassName("lastUpdated")}
                 />
                 {renderFieldErrors("lastUpdated")}

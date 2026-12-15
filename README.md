@@ -43,6 +43,8 @@ The [actions](./src/lib/actions) handle UI mutations, the [controllers](./src/li
 
 The `/api/credentials` and `/api/milestones` routes support public GET and owner-only POST; their `/{id}` routes support public GET and owner-only PUT and DELETE. POST and PUT accept JSON shaped like the corresponding GET response without `id`. Nullable fields must be supplied as `null` when empty. Credential dates use `MM/DD/YYYY` for `completedDate` and `MM/YYYY` for `expectedDate`; milestone `completionDate` uses `MM-DD-YYYY`. Milestone `keyWords` is an array of strings. Milestone collection GET accepts a `type` filter (`course`, `certification`, or `degree`).
 
+The management forms use `MM/DD/YYYY` for full dates and `MM/YYYY` for expected credential dates. They insert separators as digits are entered; milestone form dates are converted to the API's `MM-DD-YYYY` format when saved.
+
 [sql/about.sql](./sql/about.sql) contains PostgreSQL table definitions and a snapshot of the current credential and milestone rows. It is intended for a **new empty database**; the configured database already has these tables and data. Review the snapshot before using it, since later edits will not automatically update it.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.

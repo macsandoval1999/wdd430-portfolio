@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth/owner";
 import {
     parseCredential,
-    parseMilestone,
+    parseMilestoneForm,
 } from "../db/models/schemas/about-schemas";
 import { parseId } from "../utils/about-validation";
 import type { AboutFormState } from "../db/interfaces/about-interfaces";
@@ -64,7 +64,7 @@ export async function saveAbout(
             else if (!(await updateCredentialById(itemId, parsed.data)))
                 return { errors: ["Credential not found."] };
         } else if (kind === "milestone") {
-            const parsed = parseMilestone({
+            const parsed = parseMilestoneForm({
                 title: text(form, "title"),
                 milestoneId: optional(form, "milestoneId"),
                 courseName: optional(form, "courseName"),
