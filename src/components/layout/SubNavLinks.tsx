@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { SubNavLinksProps } from "@/src/lib/db/interfaces/component-interfaces";
+import { scrollToTopIfCurrentPath } from "../behaviors/ScrollToTop";
 
 export default function SubNavLinks({ links, label }: SubNavLinksProps) {
     const pathname = usePathname();
@@ -33,6 +34,7 @@ export default function SubNavLinks({ links, label }: SubNavLinksProps) {
                         <li key={href}>
                             <Link
                                 href={href}
+                                onClick={() => scrollToTopIfCurrentPath(href, pathname)}
                                 aria-current={
                                     pathname === href ? "page" : undefined
                                 }

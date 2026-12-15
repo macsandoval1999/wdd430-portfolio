@@ -79,6 +79,7 @@ export default function Header({ ownerNavigation }: OwnerNavigationProps) {
             <div className="mx-auto flex min-h-20 w-[calc(100%-2rem)] max-w-6xl items-center justify-between gap-4 max-[640px]:min-h-[4.5rem] max-[640px]:py-3">
                 <Link
                     href="/"
+                    onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
                     className="group flex items-center gap-3 whitespace-nowrap text-foreground no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
                 >
                     <Image src="/images/monogram.svg" alt="" width={44} height={44} className="shrink-0" priority />

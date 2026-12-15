@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 // importing MobileMenu allows us to wrap the navigation links in a mobile-friendly menu component
 import MobileMenu from "./MobileMenu";
 import type { OwnerNavigationProps } from "@/src/lib/db/interfaces/component-interfaces";
+import { scrollToTopIfCurrentPath } from "../behaviors/ScrollToTop";
 
 // The best approach for managing navigation links is to define them in a centralized array, making it easy to update and maintain the links throughout the application.
 const links = [
@@ -33,6 +34,7 @@ export function DashboardNavLink() {
         <li>
             <Link
                 href="/dashboard"
+                onClick={() => scrollToTopIfCurrentPath("/dashboard", pathname)}
                 aria-current={ariaCurrent}
                 className={`${linkStyles} ${isActive ? activeLinkStyles : inactiveLinkStyles}`}
             >
@@ -62,6 +64,7 @@ export default function NavLinks({ ownerNavigation }: OwnerNavigationProps) {
                         <li key={href}>
                             <Link
                                 href={href}
+                                onClick={() => scrollToTopIfCurrentPath(href, pathname)}
                                 // aria-current attribute indicates the current page for accessibility purposes
                                 aria-current={isActive ? "page" : undefined}
                                 // In className, you can start by defining the base styles for the link, and then conditionally apply additional styles based on whether the link is active or not.
