@@ -3,8 +3,12 @@ import { connection } from "next/server";
 
 export async function isOwner() {
     await connection();
-    const session = await auth();
-    return session?.user?.email?.toLowerCase() === process.env.OWNER_EMAIL?.trim().toLowerCase() && !!process.env.OWNER_EMAIL;
+    try {
+        const session = await auth();
+        return session?.user?.email?.toLowerCase() === process.env.OWNER_EMAIL?.trim().toLowerCase() && !!process.env.OWNER_EMAIL;
+    } catch {
+        return false;
+    }
 }
 
 export async function requireOwner() {

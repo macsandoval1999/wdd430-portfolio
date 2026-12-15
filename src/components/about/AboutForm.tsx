@@ -5,7 +5,7 @@ import Link from "next/link";
 import { saveAbout } from "@/lib/about/about-actions";
 import type { Credential, Milestone } from "@/lib/about/about-types";
 
-const field = "mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
+const field = "mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
 const label = "block font-mono text-sm font-bold text-foreground";
 
 export default function AboutForm({ kind, item }: { kind: "credential" | "milestone"; item?: Credential | Milestone }) {

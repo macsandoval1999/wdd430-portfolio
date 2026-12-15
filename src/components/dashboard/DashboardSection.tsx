@@ -16,7 +16,7 @@ export default function DashboardSection({
     children: ReactNode;
     className?: string;
 }) {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
 
     return (
         <section className={className} aria-labelledby={`${id}-heading`}>

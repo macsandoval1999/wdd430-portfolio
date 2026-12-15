@@ -31,7 +31,7 @@ interface ProjectFormProps {
 /****** CONSTANTS ******/
 // Shared class names keep the form fields and labels styled consistently.
 const fieldClassName =
-    "mt-2 w-full border-2 border-border bg-surface px-4 py-3 text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
+    "mt-2 w-full border-2 border-border bg-surface px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright";
 const labelClassName = "block font-mono text-sm font-bold text-foreground";
 const fieldLabels: Record<string, string> = {
     title: "Title",

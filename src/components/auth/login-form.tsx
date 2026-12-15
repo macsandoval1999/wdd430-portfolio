@@ -13,12 +13,12 @@ export function LoginForm() {
         <form action={formAction} className="mt-6 space-y-5">
             <div>
                 <label htmlFor="email" className="block font-mono text-sm font-bold text-foreground">Email</label>
-                <input className="mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright" id="email" type="email" name="email" autoComplete="username" required />
+                <input className="mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright" id="email" type="email" name="email" autoComplete="username" required />
             </div>
             <div>
                 <label htmlFor="password" className="block font-mono text-sm font-bold text-foreground">Password</label>
                 <input
-                    className="mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
+                    className="mt-2 w-full border-2 border-border bg-surface-raised px-4 py-3 text-base text-foreground focus:border-accent-bright focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
                     id="password"
                     type="password"
                     name="password"
