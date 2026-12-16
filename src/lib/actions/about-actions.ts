@@ -1,13 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth/owner";
 import {
     parseCredential,
     parseMilestoneForm,
 } from "../db/models/schemas/about-schemas";
-import { parseId } from "../utils/about-validation";
+import {
+    aboutFormText,
+    aboutOptionalFormText,
+    parseId,
+    refreshAbout,
+} from "../utils/about-validation";
 import type { AboutFormState } from "../db/interfaces/about-interfaces";
 import type { AboutKind } from "../db/types/about-types";
 import {
@@ -20,21 +24,6 @@ import {
     insertMilestone,
     updateMilestoneById,
 } from "../db/models/milestones-model";
-
-function text(form: FormData, key: string) {
-    const value = form.get(key);
-    if (typeof value !== "string") return "";
-    return value.trim();
-}
-
-function optional(form: FormData, key: string) {
-    return text(form, key) || null;
-}
-
-function refreshAbout() {
-    revalidatePath("/about");
-    revalidatePath("/dashboard");
-}
 
 export async function saveAbout(
     kind: AboutKind,
@@ -52,12 +41,12 @@ export async function saveAbout(
     try {
         if (kind === "credential") {
             const parsed = parseCredential({
-                name: text(form, "name"),
-                type: text(form, "type"),
+                name: aboutFormText(form, "name"),
+                type: aboutFormText(form, "type"),
                 completed: form.get("completed") === "on",
-                completedDate: optional(form, "completedDate"),
-                expectedDate: optional(form, "expectedDate"),
-                milestoneId: optional(form, "milestoneId"),
+                completedDate: aboutOptionalFormText(form, "completedDate"),
+                expectedDate: aboutOptionalFormText(form, "expectedDate"),
+                milestoneId: aboutOptionalFormText(form, "milestoneId"),
             });
             if (!parsed.success) return parsed.formState;
             if (itemId === null) await insertCredential(parsed.data);
@@ -65,18 +54,18 @@ export async function saveAbout(
                 return { errors: ["Credential not found."] };
         } else if (kind === "milestone") {
             const parsed = parseMilestoneForm({
-                title: text(form, "title"),
-                milestoneId: optional(form, "milestoneId"),
-                courseName: optional(form, "courseName"),
-                certificationName: optional(form, "certificationName"),
-                description: text(form, "description"),
-                keyWords: text(form, "keyWords")
+                title: aboutFormText(form, "title"),
+                milestoneId: aboutOptionalFormText(form, "milestoneId"),
+                courseName: aboutOptionalFormText(form, "courseName"),
+                certificationName: aboutOptionalFormText(form, "certificationName"),
+                description: aboutFormText(form, "description"),
+                keyWords: aboutFormText(form, "keyWords")
                     .split(",")
                     .map((word) => word.trim())
                     .filter(Boolean),
-                projectLink: optional(form, "projectLink"),
-                milestoneType: text(form, "milestoneType"),
-                completionDate: text(form, "completionDate"),
+                projectLink: aboutOptionalFormText(form, "projectLink"),
+                milestoneType: aboutFormText(form, "milestoneType"),
+                completionDate: aboutFormText(form, "completionDate"),
             });
             if (!parsed.success) return parsed.formState;
             if (itemId === null) await insertMilestone(parsed.data);
@@ -101,9 +90,17 @@ export async function deleteAbout(
     if (!Number.isInteger(id) || id < 1 || id > 2147483647)
         throw new Error("Invalid ID.");
     let deleted = false;
-    if (kind === "credential") deleted = await deleteCredentialById(id);
-    else if (kind === "milestone") deleted = await deleteMilestoneById(id);
-    else throw new Error("Invalid item type.");
+    try {
+        if (kind === "credential") deleted = await deleteCredentialById(id);
+        else if (kind === "milestone") deleted = await deleteMilestoneById(id);
+        else throw new Error("Invalid item type.");
+    } catch (error) {
+        if (error instanceof Error && error.message === "Invalid item type.") {
+            throw error;
+        }
+        console.error("Failed to delete about item:", error);
+        throw new Error("Unable to delete. Please try again.");
+    }
     if (!deleted) throw new Error("Item not found.");
     refreshAbout();
 }

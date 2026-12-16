@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { io } from "next/cache";
 import { parseCredential } from "../models/schemas/about-schemas";
 import {
     getAllCredentials,
@@ -22,7 +21,6 @@ export const updateCredential = controller.update;
 export const deleteCredential = controller.delete;
 
 export async function getCredentials() {
-    await io();
     try {
         return NextResponse.json(await getAllCredentials());
     } catch (error) {

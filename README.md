@@ -39,6 +39,18 @@ Server components read from the database models directly. Owner-only server acti
 
 The [actions](./src/lib/actions) handle UI mutations, the [controllers](./src/lib/db/controllers) handle HTTP requests, the [models](./src/lib/db/models) contain database queries, and the [schemas](./src/lib/db/models/schemas) contain Zod validation. Interfaces and field types are kept in [interfaces](./src/lib/db/interfaces) and [types](./src/lib/db/types), respectively.
 
+API collection GET routes are public. Project, credential, and milestone create, update, and delete endpoints call `isOwner()` before reading or changing data. The server actions perform the same owner check independently. IDs, JSON content types, request bodies, form data, and project filters are validated before database calls. Unexpected database and validation errors return generic user-facing messages without exposing internal details.
+
+## Tests
+
+Run the complete Vitest suite with:
+
+```bash
+npm run test
+```
+
+Tests are kept in [tests](./tests) and cover validation schemas, utility behavior, server actions, and API controller success and error branches. Use `npm run test:watch` while developing.
+
 ## Credentials and milestones
 
 The `/api/credentials` and `/api/milestones` routes support public GET and owner-only POST; their `/{id}` routes support public GET and owner-only PUT and DELETE. POST and PUT accept JSON shaped like the corresponding GET response without `id`. Nullable fields must be supplied as `null` when empty. Credential dates use `MM/DD/YYYY` for `completedDate` and `MM/YYYY` for `expectedDate`; milestone `completionDate` uses `MM-DD-YYYY`. Milestone `keyWords` is an array of strings. Milestone collection GET accepts a `type` filter (`course`, `certification`, or `degree`).

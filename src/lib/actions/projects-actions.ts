@@ -10,8 +10,6 @@
 "use server";
 
 /****** IMPORTS ******/
-// revalidatePath is used to refresh the project list on the frontend after changes.
-import { revalidatePath } from "next/cache";
 // redirect is used to navigate to a different page after project operations.
 import { redirect } from "next/navigation";
 // Write through the model only after checking the owner session.
@@ -21,36 +19,14 @@ import {
     updateProjectById,
 } from "../db/models/projects-models";
 import { requireOwner } from "@/lib/auth/owner";
-// Import the project form schema and validation error formatter.
-import { parseProjectForm } from "../db/models/schemas/projects-schemas";
 // import parseProjectId so that we can validate and parse project IDs.
-import { parseProjectId } from "../utils/projects-validation";
+import {
+    parseProjectId,
+    readProjectForm,
+    refreshProjects,
+} from "../utils/projects-validation";
 // Import project form state type for type safety.
 import type { ProjectFormState } from "../db/interfaces/projects-interfaces";
-
-/****** HELPER FUNCTIONS ******/
-// readProjectForm reads and validates project form data using the ProjectFormSchema.
-// It returns the parsed data if valid, or the validation errors if invalid.
-function readProjectForm(formData: FormData) {
-    const raw = {
-        title: formData.get("title"),
-        description: formData.get("description"),
-        type: formData.get("type"),
-        technologies: formData.get("technologies"),
-        website: formData.get("website"),
-        repository: formData.get("repository"),
-        course: formData.get("course"),
-        lastUpdated: formData.get("lastUpdated"),
-    };
-    return parseProjectForm(raw);
-}
-
-// refreshProjects triggers a revalidation of the project list on the frontend.
-function refreshProjects() {
-    revalidatePath("/projects", "layout");
-    revalidatePath("/dashboard");
-    revalidatePath("/");
-}
 
 /****** PROJECT OPERATIONS ******/
 // createProject handles the creation of a new project.
@@ -115,9 +91,17 @@ export async function deleteProject(id: string): Promise<void> {
         throw new Error("Invalid project ID.");
     }
 
-    const deleted = await deleteProjectById(projectId);
-    if (!deleted) {
-        throw new Error("This project no longer exists.");
+    try {
+        const deleted = await deleteProjectById(projectId);
+        if (!deleted) {
+            throw new Error("This project no longer exists.");
+        }
+    } catch (error) {
+        if (error instanceof Error && error.message === "This project no longer exists.") {
+            throw error;
+        }
+        console.error("Failed to delete project:", error);
+        throw new Error("Unable to delete the project. Please try again.");
     }
 
     refreshProjects();

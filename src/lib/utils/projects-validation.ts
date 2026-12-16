@@ -10,11 +10,13 @@ import type {
 import {
     parsePositiveInteger,
     parseProjectFilterValue,
+    parseProjectForm,
     parseProjectOrderValue,
     parseProjectSearchValue,
     parseProjectSortValue,
     parseProjectTypeValue,
 } from "../db/models/schemas/projects-schemas";
+import { revalidatePath } from "next/cache";
 
 /****** CONSTANTS ******/
 // Maximum allowed page number for project pagination.
@@ -93,4 +95,24 @@ export function parseProjectId(value: string): number | null {
     }
 
     return parsed.data;
+}
+
+export function readProjectForm(formData: FormData) {
+    const raw = {
+        title: formData.get("title"),
+        description: formData.get("description"),
+        type: formData.get("type"),
+        technologies: formData.get("technologies"),
+        website: formData.get("website"),
+        repository: formData.get("repository"),
+        course: formData.get("course"),
+        lastUpdated: formData.get("lastUpdated"),
+    };
+    return parseProjectForm(raw);
+}
+
+export function refreshProjects() {
+    revalidatePath("/projects", "layout");
+    revalidatePath("/dashboard");
+    revalidatePath("/");
 }
