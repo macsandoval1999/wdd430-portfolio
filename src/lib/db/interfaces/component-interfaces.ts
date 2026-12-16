@@ -10,7 +10,7 @@ export interface SubNavLinksProps {
 
 export interface SectionLoadingProps {
     label: string;
-    variant: "projects" | "credentials" | "milestones" | "rows" | "form";
+    variant: "projects" | "credentials" | "milestones" | "rows" | "form" | "search" | "browse-search";
 }
 import type { ReactNode } from "react";
 

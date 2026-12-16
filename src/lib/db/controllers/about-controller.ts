@@ -27,7 +27,15 @@ export function createAboutController<T>(
         try {
             body = await request.json();
         } catch (error) {
-            if (!(error instanceof SyntaxError)) throw error;
+            if (!(error instanceof SyntaxError)) {
+                console.error(`Failed to read ${label} request body:`, error);
+                return {
+                    response: NextResponse.json(
+                        { error: "Failed to read request body." },
+                        { status: 500 }
+                    ),
+                };
+            }
             return {
                 response: NextResponse.json(
                     { error: "Invalid JSON." },

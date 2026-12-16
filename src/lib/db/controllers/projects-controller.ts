@@ -107,7 +107,10 @@ export async function createProject(request: NextRequest) {
     try {
         body = await request.json();
     } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
+        if (!(error instanceof SyntaxError)) {
+            console.error("Failed to read project request body:", error);
+            return NextResponse.json({ error: "Failed to read request body." }, { status: 500 });
+        }
         return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
     }
 
@@ -196,7 +199,10 @@ export async function updateProject(
     try {
         body = await request.json();
     } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
+        if (!(error instanceof SyntaxError)) {
+            console.error("Failed to read project request body:", error);
+            return NextResponse.json({ error: "Failed to read request body." }, { status: 500 });
+        }
         return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
     }
 

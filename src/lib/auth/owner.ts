@@ -11,7 +11,8 @@ export async function isOwner() {
                 process.env.OWNER_EMAIL?.trim().toLowerCase() &&
             !!process.env.OWNER_EMAIL
         );
-    } catch {
+    } catch (error) {
+        console.error("Failed to verify owner session:", error);
         return false;
     }
 }

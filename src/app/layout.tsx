@@ -55,12 +55,12 @@ export default function RootLayout({
 }: ChildrenProps) {
     return (
         <html lang="en" data-scroll-behavior="smooth" className="scroll-smooth motion-reduce:scroll-auto">
-            <body>
+            <body className="flex min-h-screen flex-col">
                 <Suspense fallback={null}>
                     <ScrollToTop />
                 </Suspense>
                 <Header ownerNavigation={<Suspense fallback={null}><OwnerNavigation /></Suspense>} />
-                <main>
+                <main className="flex-1">
                     {children}
                 </main>
                 <Footer />

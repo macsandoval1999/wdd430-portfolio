@@ -12,7 +12,7 @@ export const metadata: Metadata = publicPageMetadata(
     "/projects/all"
 );
 
-export default async function AllProjectsPage({
+export default function AllProjectsPage({
     searchParams,
 }: ProjectPageProps) {
     return (
@@ -32,10 +32,7 @@ export default async function AllProjectsPage({
             </header>
             <Suspense
                 fallback={
-                    <div
-                        aria-hidden="true"
-                        className="mb-6 h-36 border-2 border-border bg-surface motion-safe:animate-pulse"
-                    />
+                    <SectionLoading label="Loading project filters..." variant="browse-search" />
                 }
             >
                 <ProjectSearchLoader

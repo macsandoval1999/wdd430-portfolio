@@ -39,7 +39,7 @@ Server components read from the database models directly. Owner-only server acti
 
 The [actions](./src/lib/actions) handle UI mutations, the [controllers](./src/lib/db/controllers) handle HTTP requests, the [models](./src/lib/db/models) contain database queries, and the [schemas](./src/lib/db/models/schemas) contain Zod validation. Interfaces and field types are kept in [interfaces](./src/lib/db/interfaces) and [types](./src/lib/db/types), respectively.
 
-API collection GET routes are public. Project, credential, and milestone create, update, and delete endpoints call `isOwner()` before reading or changing data. The server actions perform the same owner check independently. IDs, JSON content types, request bodies, form data, and project filters are validated before database calls. Unexpected database and validation errors return generic user-facing messages without exposing internal details.
+API collection and item GET routes are public. Project, credential, and milestone create, update, and delete endpoints call `isOwner()` before reading or changing data. The server actions perform the same owner check independently. IDs, JSON content types, request bodies, form data, and project filters are validated before database calls. Unexpected database and request-body errors return generic user-facing messages without exposing internal details.
 
 ## Tests
 

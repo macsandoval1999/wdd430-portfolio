@@ -158,6 +158,27 @@ describe("projects controller", () => {
         errorSpy.mockRestore();
     });
 
+    it("returns a safe error when a write request body cannot be read", async () => {
+        const createRequest = request("/api/projects", "POST", validProject);
+        const updateRequest = request("/api/projects/1", "PUT", validProject);
+        vi.spyOn(createRequest, "json").mockRejectedValue(new Error("stream failure"));
+        vi.spyOn(updateRequest, "json").mockRejectedValue(new Error("stream failure"));
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+        const created = await createProject(createRequest);
+        const updated = await updateProject(updateRequest, {
+            params: Promise.resolve({ id: "1" }),
+        });
+
+        expect(created.status).toBe(500);
+        expect(updated.status).toBe(500);
+        await expect(created.json()).resolves.toEqual({ error: "Failed to read request body." });
+        await expect(updated.json()).resolves.toEqual({ error: "Failed to read request body." });
+        expect(mocks.insertProject).not.toHaveBeenCalled();
+        expect(mocks.updateProjectById).not.toHaveBeenCalled();
+        errorSpy.mockRestore();
+    });
+
     it("gets projects by ID and handles invalid and missing IDs", async () => {
         mocks.getProjectById.mockResolvedValue({ id: 1, title: "Portfolio" });
         const found = await getProject(request("/api/projects/1"), {

@@ -147,6 +147,21 @@ describe("createAboutController", () => {
         errorSpy.mockRestore();
     });
 
+    it("returns a safe error when reading the request body fails", async () => {
+        const model = createModel();
+        const controller = createAboutController<TestItem>("test", parseTestItem, model);
+        const request = jsonRequest("POST", { name: "Test" });
+        vi.spyOn(request, "json").mockRejectedValue(new Error("stream failure"));
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+        const response = await controller.create(request);
+
+        expect(response.status).toBe(500);
+        await expect(response.json()).resolves.toEqual({ error: "Failed to read request body." });
+        expect(model.insert).not.toHaveBeenCalled();
+        errorSpy.mockRestore();
+    });
+
     it("updates valid items and handles missing IDs and items", async () => {
         const model = createModel();
         model.update.mockResolvedValue(true);

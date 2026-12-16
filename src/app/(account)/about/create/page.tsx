@@ -24,7 +24,7 @@ export default function CreateAboutPage({
                 fallback={
                     <SectionLoading
                         label="Loading form..."
-                        variant="credentials"
+                        variant="form"
                     />
                 }
             >

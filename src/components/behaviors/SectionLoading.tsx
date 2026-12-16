@@ -46,6 +46,17 @@ function SkeletonCard({ variant }: SkeletonCardProps) {
 
 // 4. Finally, we define the SectionLoading component, which uses the SkeletonCard component to render the loading skeletons for the specified section variant. This is the component that will be used in the actual sections of the page to indicate loading state. It bundles everything together and provides the necessary accessibility attributes.
 export default function SectionLoading({ label, variant }: SectionLoadingProps) {
+    if (variant === "search" || variant === "browse-search") {
+        let height = "h-[5.5rem]";
+        if (variant === "browse-search") height = "h-36";
+        return (
+            <div role="status" aria-label={label} aria-live="polite">
+                <span className="sr-only">{label}</span>
+                <div className={`mb-6 ${height} border-2 border-border bg-surface motion-safe:animate-pulse`} />
+            </div>
+        );
+    }
+
     if (variant === "rows") {
         return (
             <div role="status" aria-label={label} aria-live="polite">
