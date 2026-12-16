@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import OwnerGuard from "@/components/auth/OwnerGuard";
+import SectionLoading from "@/components/behaviors/SectionLoading";
 import ProjectForm from "@/components/projects/ProjectForm";
 import { createProject } from "@/src/lib/actions/projects-actions";
 
@@ -18,7 +21,11 @@ export default function CreateProjectPage() {
                     Create project
                 </h1>
             </header>
-            <ProjectForm action={createProject} />
+            <Suspense fallback={<SectionLoading label="Loading project form..." variant="form" />}>
+                <OwnerGuard>
+                    <ProjectForm action={createProject} />
+                </OwnerGuard>
+            </Suspense>
         </>
     );
 }
